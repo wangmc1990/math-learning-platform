@@ -1,0 +1,27 @@
+* text=auto eol=lf
+
+# Explicitly declare text files you want to always be normalized and converted to native line endings on checkout.
+*.css text
+*.html text
+*.js text
+*.jsx text
+*.json text
+*.less text
+*.md text
+*.scss text
+*.ts text
+*.tsx text
+*.yml text
+
+# Deny binary files from being modified.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.svg binary
+*.webp binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.eot binary

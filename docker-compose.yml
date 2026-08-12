@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  math-lab:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+    restart: unless-stopped
+    container_name: math-lab-app
+    networks:
+      - math-lab-network
+
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf
+      - ./ssl:/etc/nginx/ssl
+    restart: unless-stopped
+    container_name: math-lab-nginx
+    depends_on:
+      - math-lab
+    networks:
+      - math-lab-network
+
+networks:
+  math-lab-network:
+    driver: bridge
