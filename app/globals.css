@@ -144,3 +144,23 @@ button, a, input, select, textarea { transition: all 0.2s ease; }
 .glass-modal { background: rgba(255,255,255,0.9); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); border: 1px solid rgba(255,255,255,0.6); }
 .glass-button { background: rgba(255,255,255,0.6); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.4); }
 .glass-input { background: rgba(255,255,255,0.5); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.4); }
+
+
+/* ===== 移动端适配 ===== */
+html { -webkit-text-size-adjust: 100%; }
+body { overflow-x: hidden; -webkit-tap-highlight-color: rgba(37, 99, 235, 0.12); }
+.safe-bottom { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
+.break-anywhere { overflow-wrap: anywhere; word-break: break-word; }
+@media (max-width: 640px) {
+  /* 输入框字号 16px，避免 iOS 聚焦自动放大页面 */
+  input, textarea, select { font-size: 16px; }
+  button, a { touch-action: manipulation; }
+}
+
+/* ===== 移动端增强（底部导航 / 安全区 / 横向滚动条） ===== */
+@media (max-width: 767px) {
+  /* 给底部导航栏留出空间，避免内容被遮挡 */
+  body { padding-bottom: calc(58px + env(safe-area-inset-bottom)); }
+}
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }

@@ -96,35 +96,35 @@ export default function PracticePage() {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <header className="bg-white/80 backdrop-blur-md border-b border-gray-100 sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-primary-600 rounded-lg flex items-center justify-center text-white text-xl font-bold">
+      <header className="bg-white border-b border-gray-100">
+        <div className="max-w-7xl mx-auto px-3 sm:px-4 py-3 sm:py-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5 sm:gap-3">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 bg-primary-600 rounded-lg flex items-center justify-center text-white text-lg sm:text-xl font-bold">
                 M
               </div>
               <div>
-                <h1 className="text-xl font-bold text-gray-900">AI 练习</h1>
+                <h1 className="text-lg sm:text-xl font-bold text-gray-900">AI 练习</h1>
                 <p className="text-xs text-gray-500">智能练习，高效学习</p>
               </div>
             </div>
             
-            <div className="flex items-center gap-4">
-              <div className="flex items-center gap-2 bg-yellow-50 px-3 py-1.5 rounded-full border border-yellow-200">
+            <div className="flex items-center gap-1.5 sm:gap-4 flex-wrap">
+              <div className="flex items-center gap-1 sm:gap-2 bg-yellow-50 px-2 sm:px-3 py-1 sm:py-1.5 rounded-full border border-yellow-200">
                 <span className="text-yellow-600">★</span>
-                <span className="text-sm font-bold text-yellow-700">{score}</span>
-                <span className="text-xs text-yellow-600">正确</span>
+                <span className="text-xs sm:text-sm font-bold text-yellow-700">{score}</span>
+                <span className="text-[11px] sm:text-xs text-yellow-600">正确</span>
               </div>
-              <div className="flex items-center gap-2 bg-gray-50 px-3 py-1.5 rounded-full border border-gray-200">
+              <div className="flex items-center gap-1 sm:gap-2 bg-gray-50 px-2 sm:px-3 py-1 sm:py-1.5 rounded-full border border-gray-200">
                 <span className="text-gray-500">✎</span>
-                <span className="text-sm font-bold text-gray-700">{totalQuestions}</span>
-                <span className="text-xs text-gray-600">总题数</span>
+                <span className="text-xs sm:text-sm font-bold text-gray-700">{totalQuestions}</span>
+                <span className="text-[11px] sm:text-xs text-gray-600">总题数</span>
               </div>
               {totalQuestions > 0 && (
-                <div className="flex items-center gap-2 bg-green-50 px-3 py-1.5 rounded-full border border-green-200">
+                <div className="flex items-center gap-1 sm:gap-2 bg-green-50 px-2 sm:px-3 py-1 sm:py-1.5 rounded-full border border-green-200">
                   <span className="text-green-600">◎</span>
-                  <span className="text-sm font-bold text-green-700">{Math.round((score / totalQuestions) * 100)}%</span>
-                  <span className="text-xs text-green-600">正确率</span>
+                  <span className="text-xs sm:text-sm font-bold text-green-700">{Math.round((score / totalQuestions) * 100)}%</span>
+                  <span className="text-[11px] sm:text-xs text-green-600">正确率</span>
                 </div>
               )}
             </div>
@@ -132,7 +132,7 @@ export default function PracticePage() {
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-4 py-6">
+      <main className="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
         <div className="flex gap-6">
           <aside className="hidden lg:block w-[30%] flex-shrink-0">
             <div className="bg-white rounded-lg shadow-sm border border-gray-100 p-5 sticky top-24">
@@ -224,18 +224,18 @@ export default function PracticePage() {
           </aside>
 
           <section className="flex-1">
-            <div className="bg-gradient-to-r from-primary-600 to-primary-700 rounded-xl p-5 text-white mb-5">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 bg-white/10 rounded-lg flex items-center justify-center text-xl font-bold">
+            <div className="bg-gradient-to-r from-primary-600 to-primary-700 rounded-xl p-3.5 sm:p-5 text-white mb-4 sm:mb-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-10 h-10 sm:w-12 sm:h-12 flex-shrink-0 bg-white/10 rounded-lg flex items-center justify-center text-lg sm:text-xl font-bold">
                     {topic?.name.charAt(0)}
                   </div>
-                  <div>
-                    <h2 className="text-lg font-bold">{topic?.name}</h2>
-                    <p className="text-white/80 text-sm">{topic?.description}</p>
+                  <div className="min-w-0">
+                    <h2 className="text-base sm:text-lg font-bold">{topic?.name}</h2>
+                    <p className="text-white/80 text-xs sm:text-sm break-anywhere">{topic?.description}</p>
                   </div>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 flex-wrap">
                   {topic?.grade.map(g => (
                     <span key={g} className="px-2.5 py-1 bg-white/10 rounded-full text-xs font-medium">
                       {gradeLabels[g]}
@@ -245,7 +245,7 @@ export default function PracticePage() {
               </div>
             </div>
 
-            <div className="bg-white rounded-lg shadow-sm border border-gray-100 p-5 mb-5">
+            <div className="bg-white rounded-lg shadow-sm border border-gray-100 p-3.5 sm:p-5 mb-4 sm:mb-5">
               <button
                 onClick={handleGenerateProblem}
                 disabled={isGenerating}
@@ -289,7 +289,7 @@ export default function PracticePage() {
             </div>
 
             {problem && (
-              <div className="bg-white rounded-lg shadow-sm border border-gray-100 p-5 mb-5">
+              <div className="bg-white rounded-lg shadow-sm border border-gray-100 p-3.5 sm:p-5 mb-4 sm:mb-5">
                 <div className="flex items-center gap-3 mb-4">
                   <span className="px-3 py-1.5 bg-primary-50 text-primary-700 text-sm font-semibold rounded-lg">
                     {topic?.name}
@@ -338,7 +338,7 @@ export default function PracticePage() {
             )}
 
             {analysis && (
-              <div className={`rounded-lg p-5 ${analysis.errorType === 'correct' ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200'}`}>
+              <div className={`rounded-lg p-3.5 sm:p-5 ${analysis.errorType === 'correct' ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200'}`}>
                 <div className="flex items-center gap-3 mb-4">
                   {analysis.errorType === 'correct' ? (
                     <>

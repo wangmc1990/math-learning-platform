@@ -158,9 +158,9 @@ export default function TopicPage({ params }: TopicPageProps) {
   
   return (
     <div className="min-h-screen bg-slate-50">
-      <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-gray-100">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <nav className="flex items-center gap-4">
+      <header className="bg-white/90 backdrop-blur-md border-b border-gray-100 lg:sticky lg:top-16 lg:z-40">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-4">
+          <nav className="flex flex-wrap items-center gap-x-3 gap-y-1 sm:gap-4">
             <button 
               onClick={() => window.location.href = '/'}
               className="flex items-center gap-2 text-gray-600 hover:text-gray-800 transition-colors"
@@ -174,8 +174,8 @@ export default function TopicPage({ params }: TopicPageProps) {
             <div className="flex items-center gap-3">
               <span className="text-xl font-bold text-primary-600">{topic.name.charAt(0)}</span>
               <div>
-                <h1 className="text-lg font-bold text-gray-900">{topic.name}</h1>
-                <p className="text-xs text-gray-500">{topic.description}</p>
+                <h1 className="text-base sm:text-lg font-bold text-gray-900">{topic.name}</h1>
+                <p className="hidden sm:block text-xs text-gray-500">{topic.description}</p>
               </div>
             </div>
             <div className="flex items-center gap-2 ml-auto">
@@ -192,7 +192,7 @@ export default function TopicPage({ params }: TopicPageProps) {
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <main className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6">
         <div className="space-y-5">
           <div className="grid grid-cols-1 lg:grid-cols-10 gap-5">
             <div className="lg:col-span-3">
@@ -202,8 +202,8 @@ export default function TopicPage({ params }: TopicPageProps) {
             </div>
 
             <div className="lg:col-span-7">
-              <div className="bg-white rounded-lg shadow-sm border border-gray-100 p-5">
-                <div className="flex items-center justify-between mb-4">
+              <div className="bg-white rounded-lg shadow-sm border border-gray-100 p-3.5 sm:p-5">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                   <div className="flex items-center gap-3">
                     <div className="w-9 h-9 rounded-lg bg-primary-600 flex items-center justify-center">
                       <span className="text-white">◎</span>

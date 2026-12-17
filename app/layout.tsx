@@ -1,11 +1,12 @@
 import './globals.css';
 import type { Metadata } from 'next';
 import HeaderNav from '@/components/HeaderNav';
+import BottomNav from '@/components/BottomNav';
 
 export const metadata: Metadata = {
   title: 'MathLab - 小学数学母题交互学习系统',
   description: '基于母题的小学数学交互学习平台，通过可视化动画帮助学生理解数学概念',
-  viewport: 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover',
+  viewport: 'width=device-width, initial-scale=1, viewport-fit=cover',
   themeColor: '#3b82f6',
 };
 
@@ -21,8 +22,8 @@ export default function RootLayout({
         <main className="min-h-screen">
           {children}
         </main>
-        <footer className="bg-white border-t border-gray-100 mt-12">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8">
+        <footer className="bg-white border-t border-gray-100 mt-10 sm:mt-12">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 md:py-8">
             <div className="flex flex-col md:flex-row items-center justify-between gap-4">
               <div className="flex items-center gap-3">
                 <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-lg flex items-center justify-center">
@@ -30,10 +31,11 @@ export default function RootLayout({
                 </div>
                 <span className="font-semibold text-gray-900">MathLab</span>
               </div>
-              <p className="text-sm text-gray-600">小学数学母题交互学习系统 - 让数学学习更有趣</p>
+              <p className="text-sm text-gray-600 text-center">小学数学母题交互学习系统 - 让数学学习更有趣</p>
             </div>
           </div>
         </footer>
+        <BottomNav />
       </body>
     </html>
   );

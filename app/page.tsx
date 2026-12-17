@@ -122,23 +122,23 @@ export default function HomePage() {
   return (
     <div className="min-h-screen">
       <section className="relative overflow-hidden bg-gradient-to-br from-primary-600 to-primary-800">
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24">
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 md:py-24">
           <div className="text-center">
-            <div className="inline-flex items-center gap-2 px-4 py-2 bg-white/10 rounded-full mb-8">
+            <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-1.5 sm:py-2 bg-white/10 rounded-full mb-5 sm:mb-8">
               <span className="text-white/90 text-sm font-medium">小学数学母题交互学习平台</span>
             </div>
             
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-white mb-6 leading-tight">
+            <h1 className="text-[28px] sm:text-4xl md:text-5xl font-bold text-white mb-4 sm:mb-6 leading-tight">
               <span className="block">让数学学习</span>
               <span className="block mt-2 text-primary-100">更有趣、更直观</span>
             </h1>
             
-            <p className="text-base md:text-lg text-white/80 max-w-2xl mx-auto mb-10 leading-relaxed">
+            <p className="text-[15px] sm:text-base md:text-lg text-white/80 max-w-2xl mx-auto mb-7 sm:mb-10 leading-relaxed">
               通过交互式可视化模型，帮助小学生理解数学母题的核心原理，
               让抽象的数学概念变得生动易懂
             </p>
             
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 px-4 sm:px-0">
               <Link
                 href="#topics"
                 aria-label="开始学习数学母题"
@@ -155,7 +155,7 @@ export default function HomePage() {
               </Link>
             </div>
             
-            <div className="mt-12 md:mt-16 grid grid-cols-3 gap-6 md:gap-10 max-w-lg mx-auto">
+            <div className="mt-8 sm:mt-12 md:mt-16 grid grid-cols-3 gap-4 sm:gap-6 md:gap-10 max-w-lg mx-auto">
               <div className="text-center">
                 <div className="text-2xl md:text-3xl font-bold text-white">{stats.totalTopics}</div>
                 <div className="text-xs md:text-sm text-white/70 mt-1">母题类型</div>
@@ -175,7 +175,7 @@ export default function HomePage() {
         <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-slate-50 to-transparent" />
       </section>
 
-      <section id="topics" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-16">
+      <section id="topics" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 md:py-16">
         <div className="text-center mb-6 md:mb-10">
           <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-3">数学母题库</h2>
           <p className="text-gray-600">选择年级和类型，找到适合你的数学学习内容</p>
@@ -277,7 +277,7 @@ export default function HomePage() {
         )}
       </section>
 
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-16">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 md:py-16">
         <div className="bg-gradient-to-r from-primary-600 to-primary-700 rounded-2xl p-6 md:p-10 text-white">
           <div className="flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="text-center md:text-left">

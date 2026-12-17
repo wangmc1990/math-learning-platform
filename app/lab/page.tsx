@@ -41,14 +41,14 @@ export default function LabPage() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto animate-fade-in">
-      <div className="text-center mb-8">
-        <h1 className="text-3xl font-bold text-surface-800 mb-2">数学实验室</h1>
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-8 animate-fade-in">
+      <div className="text-center mb-6 sm:mb-8">
+        <h1 className="text-2xl sm:text-3xl font-bold text-surface-800 mb-2">数学实验室</h1>
         <p className="text-surface-600">自由探索数学运算，观察数值变化带来的影响</p>
       </div>
       
-      <div className="grid md:grid-cols-2 gap-6">
-        <div className="bg-white rounded-lg shadow-sm border border-gray-100 p-6">
+      <div className="grid md:grid-cols-2 gap-4 sm:gap-6">
+        <div className="bg-white rounded-lg shadow-sm border border-gray-100 p-4 sm:p-6">
           <h2 className="text-base font-semibold text-gray-900 mb-5">数值控制</h2>
           
           <div className="space-y-5">
@@ -120,7 +120,7 @@ export default function LabPage() {
           </div>
         </div>
         
-        <div className="bg-white rounded-lg shadow-sm border border-gray-100 p-6">
+        <div className="bg-white rounded-lg shadow-sm border border-gray-100 p-4 sm:p-6">
           <h2 className="text-base font-semibold text-gray-900 mb-5">可视化结果</h2>
           
           <div className="space-y-5">

@@ -20,13 +20,13 @@ export default function ProfilePage() {
   const overallProgress = Math.round((totalCompleted / totalQuestions) * 100);
 
   return (
-    <div className="max-w-4xl mx-auto">
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
       <div className="text-center mb-6">
-        <h1 className="text-2xl font-bold text-gray-900 mb-2">学习进度</h1>
+        <h1 className="text-xl sm:text-2xl font-bold text-gray-900 mb-2">学习进度</h1>
         <p className="text-gray-500">查看你的学习成果和进步轨迹</p>
       </div>
       
-      <div className="bg-gradient-to-r from-primary-600 to-primary-700 rounded-xl p-5 text-white mb-5">
+      <div className="bg-gradient-to-r from-primary-600 to-primary-700 rounded-xl p-4 sm:p-5 text-white mb-5">
         <div className="grid grid-cols-3 gap-4 text-center">
           <div>
             <div className="text-2xl font-bold mb-1">{totalCompleted}</div>
@@ -127,7 +127,7 @@ export default function ProfilePage() {
         </div>
       </div>
       
-      <div className="mt-5 bg-white rounded-lg shadow-sm border border-gray-100 p-5">
+      <div className="mt-5 bg-white rounded-lg shadow-sm border border-gray-100 p-4 sm:p-5">
         <h2 className="text-base font-semibold text-gray-900 mb-4">学习建议</h2>
         
         <div className="grid md:grid-cols-3 gap-4">
