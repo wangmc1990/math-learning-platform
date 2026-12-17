@@ -116,6 +116,8 @@ export type FamilyChild = {
     bySubject: Record<string, { total: number; correct: number }>;
   };
   kaiqiaoCount: number;
+  juniorKaiqiaoCount: number;
+  juniorTotal: number;
   topicTotal: number;
   wrongCount: number;
   wrong: Array<{ id: string; subject: string; unit: string; stem: string; count: number; lastAt: string }>;
@@ -124,6 +126,7 @@ export type FamilyChild = {
   goals: {
     streakMonth: { target: number; current: number; done: boolean };
     kaiqiaoAll: { done: boolean };
+    juniorAll: { done: boolean };
     wrongZero: { done: boolean };
   };
 };

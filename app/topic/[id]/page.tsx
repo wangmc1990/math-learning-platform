@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { getTopicById, Topic } from '@/lib/topics';
+import { juniorDefaults } from '@/lib/junior-defs';
 import { MathState, evaluateTopic } from '@/core/mathEngine';
 import { VisualizationEngine } from '@/components/VisualizationEngine';
 import { MathProblemPanel } from '@/components/MathProblemPanel';
@@ -34,6 +35,8 @@ export default function TopicPage({ params }: TopicPageProps) {
   }
   
   const [state, setState] = useState<MathState>(() => {
+    const jd = juniorDefaults(params.id);
+    if (Object.keys(jd).length > 0) return jd;
     const initialState: MathState = {};
     topic.interaction.inputs.forEach((input) => {
       initialState[input] = 20;
@@ -204,7 +207,7 @@ export default function TopicPage({ params }: TopicPageProps) {
                   key={g}
                   className="px-2.5 py-1 bg-primary-50 text-primary-600 text-xs font-medium rounded-md"
                 >
-                  {g}年级
+                  {g <= 6 ? `${g}年级` : `七${g === 7 ? '' : g === 8 ? '二' : '三'}年级`}
                 </span>
               ))}
             </div>

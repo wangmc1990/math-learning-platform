@@ -19,7 +19,31 @@ export type Topic = {
   };
   
   aiEnabled: boolean;
+  /** 初中（北师大版六三制）：册次 7a/7b/8a/8b/9a/9b */
+  book?: string;
+  /** 初中：章节名 */
+  chapter?: string;
+  /** 初中：类型（数与代数 / 方程与不等式 / 图形与几何 / 函数 / 统计与概率） */
+  category?: string;
 };
+
+// 初中母题（北师大版六三制，首批 55 个）来自 lib/junior-defs.ts
+import { juniorDefs } from './junior-defs';
+
+const juniorTopics: Topic[] = juniorDefs.map((d) => ({
+  id: d.id,
+  name: d.name,
+  description: d.desc,
+  icon: d.icon,
+  grade: [d.grade],
+  model: { variables: d.vars.map((v) => v.key), equations: d.equations },
+  visualization: { type: 'bar' },
+  interaction: { inputs: d.vars.map((v) => v.key) },
+  aiEnabled: false,
+  book: d.book,
+  chapter: d.chapter,
+  category: d.category,
+}));
 
 export const topics: Topic[] = [
   {
@@ -837,6 +861,9 @@ export const topics: Topic[] = [
     aiEnabled: true,
   },
 ];
+
+// 追加初中 55 个母题
+topics.push(...juniorTopics);
 
 export function getTopicById(id: string): Topic | undefined {
   return topics.find((topic) => topic.id === id);

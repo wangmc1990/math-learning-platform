@@ -36,6 +36,12 @@ import { trainBridge } from './specs/train-bridge';
 import { clock } from './specs/clock';
 import { matrix } from './specs/matrix';
 import { project } from './specs/project';
+import { p1Specs } from './junior/p1-7a';
+import { p2Specs } from './junior/p2-7b';
+import { p3Specs } from './junior/p3-8a';
+import { p4Specs } from './junior/p4-8b';
+import { p5Specs } from './junior/p5-9a';
+import { p6Specs } from './junior/p6-9b';
 
 /**
  * 分步演示（Storyboard）注册表：topic.id → spec。
@@ -82,6 +88,12 @@ export const storyboardRegistry: Record<string, StoryboardSpec> = {
   clock,
   matrix,
   project,
+  ...p1Specs,
+  ...p2Specs,
+  ...p3Specs,
+  ...p4Specs,
+  ...p5Specs,
+  ...p6Specs,
 };
 
 /** 已迁移的母题 id（用于测试与验收） */

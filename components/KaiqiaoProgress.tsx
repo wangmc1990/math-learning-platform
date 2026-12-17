@@ -65,7 +65,7 @@ export default function KaiqiaoStrip() {
                     ? user
                       ? `看懂一个是一个，还差 ${total - done} 个。进度跟着账号走。`
                       : `看懂一个是一个，还差 ${total - done} 个。登录后换设备也能接着算。`
-                    : '37 个母题都开窍了，回头再翻一遍也值。'}
+                    : '全部母题都开窍了，回头再翻一遍也值。'}
             </p>
           </div>
           {next ? (
@@ -117,7 +117,7 @@ export function KaiqiaoBoard() {
             再开窍一个：{next.name} →
           </Link>
         ) : (
-          <span className="text-sm font-bold text-amber-600">37 个母题全部开窍</span>
+          <span className="text-sm font-bold text-amber-600">数学母题全部开窍</span>
         )}
       </div>
 

@@ -6,6 +6,7 @@ import { MathState } from '@/core/mathEngine';
 import { smartFormatNumber, formatSpeed, formatTime, formatDistance } from '@/core/formatter';
 import { Problem } from '@/core/generator';
 import { storyboardRegistry } from '@/components/anim/registry';
+import { juniorDefMap, juniorVars } from '@/lib/junior-defs';
 import { StoryboardStage } from '@/components/anim/StoryboardStage';
 
 
@@ -233,7 +234,11 @@ const InteractiveControls = ({
   const [activeSlider, setActiveSlider] = useState<string | null>(null);
   const [draft, setDraft] = useState<{ name: string; text: string } | null>(null);
   const rafRef = useRef<number | null>(null);
-  const maxFor = (varName: string) => topicMaxOverrides[topic.id]?.[varName] ?? variableMaxValues[varName] ?? 100;
+  const jvars = juniorVars(topic.id);
+  const jv = (n: string) => jvars.find((x) => x.key === n);
+  const labelFor = (varName: string) => jv(varName)?.label ?? getLabel(varName);
+  const minFor = (varName: string) => jv(varName)?.min ?? 1;
+  const maxFor = (varName: string) => jv(varName)?.max ?? topicMaxOverrides[topic.id]?.[varName] ?? variableMaxValues[varName] ?? 100;
 
   useEffect(() => () => {
     if (rafRef.current != null) cancelAnimationFrame(rafRef.current);
@@ -255,7 +260,7 @@ const InteractiveControls = ({
       setDraft({ name: variable, text });
       const maxValue = maxFor(variable);
       const numValue = parseInt(text, 10);
-      if (!isNaN(numValue) && numValue >= 1 && numValue <= maxValue) {
+      if (!isNaN(numValue) && numValue >= minFor(variable) && numValue <= maxValue) {
         commit(variable, numValue);
       }
     },
@@ -268,7 +273,7 @@ const InteractiveControls = ({
       let next: number | null = null;
       if (draft && draft.name === variable) {
         const numValue = parseInt(draft.text, 10);
-        if (isNaN(numValue) || numValue < 1) next = 1;
+        if (isNaN(numValue) || numValue < minFor(variable)) next = minFor(variable);
         else if (numValue > maxValue) next = maxValue;
       }
       setDraft(null);
@@ -289,9 +294,10 @@ const InteractiveControls = ({
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-3">
         {inputVariables.map((varName) => {
+          const minValue = minFor(varName);
           const value = Math.round((state[varName] ?? 20) * 100) / 100;
           const maxValue = maxFor(varName);
-          const percentage = Math.max(0, Math.min(100, ((value - 1) / (maxValue - 1)) * 100));
+          const percentage = Math.max(0, Math.min(100, ((value - minValue) / Math.max(1, maxValue - minValue)) * 100));
           const isActive = activeSlider === varName;
           const inputId = 'param-' + topic.id + '-' + varName;
           const text = draft && draft.name === varName ? draft.text : String(value);
@@ -299,13 +305,13 @@ const InteractiveControls = ({
             <div key={varName}>
               <div className="flex items-center justify-between gap-2 mb-1.5">
                 <label htmlFor={inputId} className="text-[13px] font-medium text-slate-600">
-                  {getLabel(varName)}
+                  {labelFor(varName)}
                 </label>
                 <input
                   id={inputId}
                   type="number"
                   inputMode="numeric"
-                  min={1}
+                  min={minValue}
                   max={maxValue}
                   value={text}
                   onChange={(e) => handleInputChange(varName, e.target.value)}
@@ -328,8 +334,8 @@ const InteractiveControls = ({
                 </div>
                 <input
                   type="range"
-                  aria-label={getLabel(varName)}
-                  min={1}
+                  aria-label={labelFor(varName)}
+                  min={minValue}
                   max={maxValue}
                   value={Math.round(value)}
                   onChange={(e) => commit(varName, Number(e.target.value))}
@@ -350,7 +356,7 @@ const InteractiveControls = ({
                 </div>
               </div>
               <div className="flex justify-between text-[11px] text-slate-400">
-                <span>1</span>
+                <span>{minValue}</span>
                 <span>{maxValue}</span>
               </div>
             </div>

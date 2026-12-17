@@ -57,7 +57,15 @@ export function buildFamilyOverview(parentId: string): {
     const checkin = getCheckinSummary(u.id);
     const kq = getKaiqiao(u.id);
     let kaiqiaoCount = 0;
-    for (const t of topics) if (kq[t.id]) kaiqiaoCount += 1;
+    let juniorKaiqiaoCount = 0;
+    let juniorTotal = 0;
+    for (const t of topics) {
+      if (kq[t.id]) kaiqiaoCount += 1;
+      if (t.book) {
+        juniorTotal += 1;
+        if (kq[t.id]) juniorKaiqiaoCount += 1;
+      }
+    }
 
     children.push({
       id: u.id,
@@ -75,6 +83,8 @@ export function buildFamilyOverview(parentId: string): {
         bySubject: stats.bySubject,
       },
       kaiqiaoCount,
+      juniorKaiqiaoCount,
+      juniorTotal,
       topicTotal: topics.length,
       wrongCount,
       wrong,
@@ -87,6 +97,7 @@ export function buildFamilyOverview(parentId: string): {
           done: checkin.streak >= 21,
         },
         kaiqiaoAll: { done: kaiqiaoCount >= topics.length },
+        juniorAll: { done: juniorTotal > 0 && juniorKaiqiaoCount >= juniorTotal },
         wrongZero: { done: wrongCount === 0 && stats.total > 0 },
       },
     });

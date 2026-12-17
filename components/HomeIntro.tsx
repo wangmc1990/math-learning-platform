@@ -1,4 +1,5 @@
 'use client';
+import { topics as ALL_TOPICS } from '@/lib/topics';
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
@@ -401,7 +402,7 @@ export default function HomeIntro() {
         ctx.font = `500 ${capSize}px ${FONT_SANS}`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'top';
-        ctx.fillText('37 个母题，看懂了就开窍', cx, cy + fs * 0.72);
+        ctx.fillText(ALL_TOPICS.length + ' 个母题，看懂了就开窍', cx, cy + fs * 0.72);
         ctx.restore();
       }
     };

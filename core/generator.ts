@@ -1,3 +1,4 @@
+import { juniorDefMap } from '@/lib/junior-defs';
 import { topics } from '@/lib/topics';
 import { MathState, precise } from './mathEngine';
 import { smartFormatNumber } from './formatter';
@@ -36,6 +37,23 @@ export function generateProblem(topicId: string): Problem {
   const variables: MathState = {};
   const answer: MathState = {};
   let question = '';
+
+  const jdef = juniorDefMap[topicId];
+  if (jdef) {
+    const g = jdef.gen();
+    const vars = { ...g.variables };
+    const ans: MathState = {};
+    const der = jdef.derive(vars);
+    jdef.answerKeys.forEach((k) => { if (typeof der[k] === 'number') ans[k] = der[k]; });
+    return {
+      id: `problem-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+      topicId,
+      question: g.question,
+      variables: vars,
+      answer: ans,
+      difficulty: 'easy',
+    };
+  }
 
   switch (topicId) {
     case 'sum-difference': {
@@ -509,6 +527,20 @@ export function explainStep(state: MathState, topicId: string): Explanation {
 
   const steps: string[] = [];
   let summary = '';
+
+  const jd = juniorDefMap[topicId];
+  if (jd) {
+    const der = jd.derive(state);
+    steps.push(jd.problem(state));
+    jd.answerKeys.forEach((k) => {
+      const v = der[k];
+      if (typeof v === 'number') steps.push(`${jd.answerLabels[k] || k} = ${smartFormatNumber(v)}`);
+    });
+    jd.equations.forEach((e) => steps.push(e));
+    const ansText = jd.answerKeys.map((k) => `${jd.answerLabels[k] || k} ${smartFormatNumber(der[k])}`).join('，');
+    summary = `${jd.name}：${ansText}。`;
+    return { steps, summary };
+  }
 
   switch (topicId) {
     case 'sum-difference': {

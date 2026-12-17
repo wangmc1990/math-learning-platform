@@ -3,6 +3,7 @@
 import { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { topics, Topic } from '@/lib/topics';
+import { BOOKS, JUNIOR_CATEGORIES } from '@/lib/junior-defs';
 import ContinueCard from '@/components/ContinueCard';
 import KaiqiaoStrip from '@/components/KaiqiaoProgress';
 import HomeIntro from '@/components/HomeIntro';
@@ -15,7 +16,12 @@ const gradeOptions = [
   { value: '4', label: '四年级' },
   { value: '5', label: '五年级' },
   { value: '6', label: '六年级' },
+  { value: '7', label: '七年级' },
+  { value: '8', label: '八年级' },
+  { value: '9', label: '九年级' },
 ];
+
+const bookOptions = [{ value: 'all', label: '全部册次' }, ...BOOKS.map((b) => ({ value: b.code, label: b.label }))];
 
 const categoryOptions = [
   { value: 'all', label: '全部类型' },
@@ -27,6 +33,7 @@ const categoryOptions = [
   { value: 'chicken-rabbit', label: '鸡兔同笼' },
   { value: 'tree-planting', label: '植树问题' },
   { value: 'fraction', label: '分数百分数' },
+  ...JUNIOR_CATEGORIES.map((c) => ({ value: 'cat:' + c, label: '初中 · ' + c })),
 ];
 
 const categoryGroups: Record<string, string[]> = {
@@ -100,7 +107,14 @@ export default function HomePage() {
   const { kaiqiao } = useUser();
   const [selectedGrade, setSelectedGrade] = useState('all');
   const [selectedCategory, setSelectedCategory] = useState('all');
+  const [selectedBook, setSelectedBook] = useState('all');
+  const [selectedChapter, setSelectedChapter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
+
+  const chapterOptions = useMemo(() => {
+    const list = Array.from(new Set(topics.filter((t) => selectedBook === 'all' || t.book === selectedBook).map((t) => t.chapter).filter(Boolean))) as string[];
+    return [{ value: 'all', label: '全部章节' }, ...list.map((c) => ({ value: c, label: c }))];
+  }, [selectedBook]);
 
   const filteredTopics = useMemo(() => {
     return topics.filter((topic) => {
@@ -108,10 +122,17 @@ export default function HomePage() {
         return false;
       }
       
-      const categoryIds = categoryGroups[selectedCategory] || [];
-      if (selectedCategory !== 'all' && !categoryIds.includes(topic.id)) {
-        return false;
+      if (selectedCategory.startsWith('cat:')) {
+        if (topic.category !== selectedCategory.slice(4)) return false;
+      } else {
+        const categoryIds = categoryGroups[selectedCategory] || [];
+        if (selectedCategory !== 'all' && !categoryIds.includes(topic.id)) {
+          return false;
+        }
       }
+
+      if (selectedBook !== 'all' && topic.book !== selectedBook) return false;
+      if (selectedChapter !== 'all' && topic.chapter !== selectedChapter) return false;
       
       if (searchQuery) {
         const query = searchQuery.toLowerCase();
@@ -123,7 +144,7 @@ export default function HomePage() {
       
       return true;
     });
-  }, [selectedGrade, selectedCategory, searchQuery]);
+  }, [selectedGrade, selectedCategory, selectedBook, selectedChapter, searchQuery]);
 
   const stats = useMemo(() => {
     const totalTopics = topics.length;
@@ -139,7 +160,7 @@ export default function HomePage() {
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 md:py-24">
           <div className="text-center">
             <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-1.5 sm:py-2 bg-white/10 rounded-full mb-5 sm:mb-8">
-              <span className="text-white/90 text-sm font-medium">小学数学母题交互学习平台</span>
+              <span className="text-white/90 text-sm font-medium">小学 · 初中数学母题交互学习平台</span>
             </div>
             
             <h1 className="text-[28px] sm:text-4xl md:text-5xl font-bold text-white mb-4 sm:mb-6 leading-tight">
@@ -148,7 +169,7 @@ export default function HomePage() {
             </h1>
             
             <p className="text-[15px] sm:text-base md:text-lg text-white/80 max-w-2xl mx-auto mb-7 sm:mb-10 leading-relaxed">
-              通过交互式可视化模型，帮助小学生理解数学母题的核心原理，
+              通过交互式可视化模型，帮助小学生、初中生理解数学母题的核心原理，
               让抽象的数学概念变得生动易懂
             </p>
             
@@ -263,6 +284,47 @@ export default function HomePage() {
                     <option key={option.value} value={option.value}>
                       {option.label}
                     </option>
+                  ))}
+                </select>
+                <svg className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-col sm:flex-row gap-4 md:gap-6 mt-4">
+            <div className="sm:w-56">
+              <label htmlFor="book-select" className="block text-sm font-medium text-gray-700 mb-2">初中册次</label>
+              <div className="relative">
+                <select
+                  id="book-select"
+                  value={selectedBook}
+                  onChange={(e) => { setSelectedBook(e.target.value); setSelectedChapter('all'); }}
+                  aria-label="选择册次"
+                  className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 appearance-none cursor-pointer text-gray-900"
+                >
+                  {bookOptions.map((option) => (
+                    <option key={option.value} value={option.value}>{option.label}</option>
+                  ))}
+                </select>
+                <svg className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                </svg>
+              </div>
+            </div>
+            <div className="sm:flex-1">
+              <label htmlFor="chapter-select" className="block text-sm font-medium text-gray-700 mb-2">章节（按北师大版六三制）</label>
+              <div className="relative">
+                <select
+                  id="chapter-select"
+                  value={selectedChapter}
+                  onChange={(e) => setSelectedChapter(e.target.value)}
+                  aria-label="选择章节"
+                  className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 appearance-none cursor-pointer text-gray-900"
+                >
+                  {chapterOptions.map((option) => (
+                    <option key={option.value} value={option.value}>{option.label}</option>
                   ))}
                 </select>
                 <svg className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">

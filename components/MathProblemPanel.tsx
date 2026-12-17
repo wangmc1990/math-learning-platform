@@ -5,6 +5,7 @@ import { Topic } from '@/lib/topics';
 import { MathState } from '@/core/mathEngine';
 import { smartFormatNumber } from '@/core/formatter';
 import { generateProblem, Problem } from '@/core/generator';
+import { juniorDefMap } from '@/lib/junior-defs';
 
 interface MathProblemPanelProps {
   topic: Topic;
@@ -108,6 +109,8 @@ export function MathProblemPanel({ topic, state, calculatedState, onStateChange,
 
   // 题目文字永远由“当前输入参数”生成：拖滑块时题干数字同步变化
   const getQuestionText = () => {
+    const jd = juniorDefMap[topic.id];
+    if (jd) return jd.problem(state);
     const template = problemTemplates[topic.id];
     if (template) {
       const view: Problem = {
@@ -127,7 +130,12 @@ export function MathProblemPanel({ topic, state, calculatedState, onStateChange,
   };
 
   // 答案同样从 calculatedState 实时取，和模型、解析保持同源
-  const answerEntries: [string, number][] = problem
+  const jdAns = juniorDefMap[topic.id];
+  const answerEntries: [string, number][] = jdAns
+    ? jdAns.answerKeys
+        .filter((key) => typeof calculatedState[key] === 'number' && Number.isFinite(calculatedState[key]))
+        .map((key) => [key, calculatedState[key]] as [string, number])
+    : problem
     ? Object.keys(problem.answer).map((key) => {
         const live = calculatedState[key];
         const fallback = problem.answer[key];
@@ -229,7 +237,7 @@ export function MathProblemPanel({ topic, state, calculatedState, onStateChange,
               <div className="space-y-2">
                 {answerEntries.map(([key, value]) => (
                   <div key={key} className="flex items-center justify-between">
-                    <span className="text-gray-600">{answerLabels[key] ?? key}:</span>
+                    <span className="text-gray-600">{jdAns?.answerLabels[key] ?? answerLabels[key] ?? key}:</span>
                     <span className="font-semibold text-green-700">{smartFormatNumber(value)}</span>
                   </div>
                 ))}

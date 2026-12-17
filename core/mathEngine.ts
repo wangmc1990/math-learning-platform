@@ -1,3 +1,4 @@
+import { juniorDerive, juniorDefMap } from '@/lib/junior-defs';
 export interface MathState {
   [key: string]: number;
 }
@@ -548,6 +549,10 @@ export const mathOperations: Record<string, (state: MathState) => MathResult> = 
 export function evaluateTopic(topicId: string, state: MathState): MathResult {
   const operation = mathOperations[topicId];
   if (!operation) {
+    const jd = juniorDerive(topicId, state);
+    if (juniorDefMap[topicId]) {
+      return { state: { ...state, ...jd }, equations: [] };
+    }
     throw new Error(`Unknown topic: ${topicId}`);
   }
   return operation(state);
