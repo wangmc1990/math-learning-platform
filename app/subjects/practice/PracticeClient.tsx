@@ -21,6 +21,7 @@ import {
   readFavorites,
   readWrong,
   recordAttempt,
+  claimPerfectGroup,
   removeWrong,
   saveLastConfig,
   saveAutoNext,
@@ -125,6 +126,7 @@ export default function PracticeClient() {
   const offsetRef = useRef(0);
   const roundRef = useRef(0);
   const nextSetRef = useRef<() => void>(() => {});
+  const perfectClaimedRef = useRef(false);
 
   const startRound = async (cfg: Config, opts: { exclude?: string[]; offset?: number } = {}) => {
     setLoading(true);
@@ -152,6 +154,7 @@ export default function PracticeClient() {
       setIdx(0);
       setResults({});
       setFinished(false);
+      perfectClaimedRef.current = false;
       saveLastConfig({
         subject: cfg.subject,
         grade: cfg.grade,
@@ -219,6 +222,7 @@ export default function PracticeClient() {
   }, [finished, autoNext]);
 
   const handleAnswered = (q: Question, correct: boolean, firstTry: boolean) => {
+    const wasWrong = Boolean(readWrong()[q.id]);
     setResults((prev) => ({ ...prev, [q.id]: correct }));
     if (correct) {
       if (firstTry) removeWrong(q.id);
@@ -233,6 +237,7 @@ export default function PracticeClient() {
       grade: q.grade,
       term: q.term,
       unit: q.unit,
+      wasWrong: correct && wasWrong,
     });
     setWrongCount(Object.keys(readWrong()).length);
   };
@@ -243,6 +248,13 @@ export default function PracticeClient() {
       setIdx((i) => i + 1);
       if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
     } else {
+      // 一组 ≥8 题全对：当天 +1 星（每天 1 次）
+      const groupSize = questions.length;
+      const allRight = groupSize >= 8 && questions.every((q) => results[q.id] === true);
+      if (allRight && !perfectClaimedRef.current) {
+        perfectClaimedRef.current = true;
+        claimPerfectGroup();
+      }
       setFinished(true);
       if (typeof window !== 'undefined') window.scrollTo({ top: 0 });
     }

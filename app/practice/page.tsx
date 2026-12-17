@@ -13,6 +13,13 @@ type Category = {
   bgColor: string;
 };
 
+/** 题目短哈希：同一道生成题（题干 + 答案相同）得到同一个 id，用来避免同一题重复计打卡 */
+function shortHash(str: string): string {
+  let h = 5381;
+  for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) >>> 0;
+  return h.toString(36);
+}
+
 const categories: Category[] = [
   { id: 'all', name: '全部', color: 'text-primary-600', bgColor: 'bg-primary-50' },
   { id: 'arithmetic', name: '算术问题', color: 'text-blue-600', bgColor: 'bg-blue-50' },
@@ -88,7 +95,7 @@ export default function PracticePage() {
     if (lastRecordedRef.current !== key) {
       lastRecordedRef.current = key;
       recordAttempt({
-        qid: `math:${problem.topicId}`,
+        qid: `math:${problem.topicId}:${shortHash(`${problem.question}|${JSON.stringify(problem.answer)}`)}`,
         module: 'math',
         correct: result.errorType === 'correct',
         subject: 'math',

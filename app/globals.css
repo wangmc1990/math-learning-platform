@@ -265,3 +265,38 @@ body { overflow-x: hidden; -webkit-tap-highlight-color: rgba(37, 99, 235, 0.12);
 
 /* 本会话已看过开场动画（或减少动态效果）：首屏即隐藏开场层 */
 .intro-seen .home-intro { display: none !important; }
+
+/* ===== 每日打卡完成庆祝动画 ===== */
+.checkin-overlay { animation: checkinOverlayIn 220ms ease-out both; }
+@keyframes checkinOverlayIn { from { opacity: 0; } to { opacity: 1; } }
+.checkin-card { animation: checkinCardIn 420ms cubic-bezier(0.22, 1.2, 0.36, 1) both; }
+@keyframes checkinCardIn {
+  0% { opacity: 0; transform: translateY(18px) scale(0.92); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.checkin-badge { animation: checkinBadgeIn 520ms cubic-bezier(0.22, 1.4, 0.36, 1) 120ms both; }
+@keyframes checkinBadgeIn {
+  0% { opacity: 0; transform: scale(0.4) rotate(-25deg); }
+  60% { opacity: 1; transform: scale(1.12) rotate(6deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+.checkin-title { animation: checkinTitleIn 380ms ease-out 220ms both; }
+@keyframes checkinTitleIn {
+  0% { opacity: 0; transform: translateY(10px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+.checkin-spark { opacity: 0; animation: checkinSpark 900ms cubic-bezier(0.16, 1, 0.3, 1) 180ms both; }
+@keyframes checkinSpark {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3) rotate(0deg); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.1) rotate(160deg); }
+}
+.checkin-toast { animation: checkinToastIn 260ms ease-out both; }
+@keyframes checkinToastIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .checkin-overlay, .checkin-card, .checkin-badge, .checkin-title, .checkin-toast { animation: none; }
+  .checkin-spark { display: none; }
+}

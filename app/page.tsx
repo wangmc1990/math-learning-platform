@@ -6,6 +6,7 @@ import { topics, Topic } from '@/lib/topics';
 import ContinueCard from '@/components/ContinueCard';
 import KaiqiaoStrip from '@/components/KaiqiaoProgress';
 import HomeIntro from '@/components/HomeIntro';
+import { CheckinStrip } from '@/components/DailyCheckin';
 import { useUser } from '@/lib/user';
 
 const gradeOptions = [
@@ -187,6 +188,8 @@ export default function HomePage() {
         
         <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-slate-50 to-transparent" />
       </section>
+
+      <CheckinStrip />
 
       <KaiqiaoStrip />
 

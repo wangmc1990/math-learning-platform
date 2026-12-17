@@ -3,6 +3,8 @@ import type { Metadata, Viewport } from 'next';
 import HeaderNav from '@/components/HeaderNav';
 import BottomNav from '@/components/BottomNav';
 import { UserProvider } from '@/lib/user';
+import { CheckinProvider } from '@/lib/checkin';
+import { CheckinOverlay } from '@/components/DailyCheckin';
 
 export const metadata: Metadata = {
   title: '开窍 · 小学数学母题交互学习系统',
@@ -32,6 +34,7 @@ export default function RootLayout({
           }}
         />
         <UserProvider>
+          <CheckinProvider>
           <HeaderNav />
           <main className="min-h-screen">
             {children}
@@ -48,6 +51,8 @@ export default function RootLayout({
             </div>
           </footer>
           <BottomNav />
+          <CheckinOverlay />
+          </CheckinProvider>
         </UserProvider>
       </body>
     </html>

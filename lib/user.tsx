@@ -14,7 +14,7 @@ import {
 } from './client';
 import { clearKaiqiaoLocal, readKaiqiaoLocal, writeKaiqiaoLocal, type KaiqiaoMap } from './kaiqiao';
 
-export type PublicUser = { id: string; username: string; nickname: string; createdAt: string };
+export type PublicUser = { id: string; username: string; nickname: string; createdAt: string; isParent?: boolean };
 
 type Prefs = { lastConfig?: LastConfig | null; autoRead?: boolean; autoNext?: boolean } | null;
 
@@ -122,6 +122,19 @@ export function UserProvider({ children }: { children: ReactNode }) {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ topicId }),
+        }).then((r) => {
+          if (typeof window === 'undefined') return;
+          if (r.ok && r.data && r.data.checkin) {
+            window.dispatchEvent(
+              new CustomEvent('learn:checkin', {
+                detail: {
+                  checkin: r.data.checkin,
+                  justCompleted: r.data.justCompleted === true,
+                  newAwards: Array.isArray(r.data.newAwards) ? r.data.newAwards : [],
+                },
+              })
+            );
+          }
         });
       }
     },

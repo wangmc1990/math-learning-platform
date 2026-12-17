@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { AuthError, registerUser, toPublicUser } from '@/lib/store.server';
 import { attachSession, jsonError, readBody } from '@/lib/api.server';
+import { isParentUser } from '@/lib/checkin.server';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -13,7 +14,7 @@ export async function POST(req: NextRequest) {
       String(body.password || ''),
       body.nickname ? String(body.nickname) : undefined
     );
-    const res = NextResponse.json({ user: toPublicUser(user) }, { status: 201 });
+    const res = NextResponse.json({ user: { ...toPublicUser(user), isParent: isParentUser(user.id) } }, { status: 201 });
     attachSession(req, res, token);
     return res;
   } catch (e) {

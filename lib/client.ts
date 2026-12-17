@@ -44,6 +44,8 @@ export type AttemptInput = {
   grade?: string | number;
   term?: string;
   unit?: string;
+  /** 这次作答的题目之前是否在错题本里（答对 = 错题重做，当天 +1 星，每天最多 2 题） */
+  wasWrong?: boolean;
 };
 
 const FAV_KEY = 'learn_fav_v1';
@@ -125,9 +127,57 @@ export function clearLibraryCache() {
   safeRemove(WRONG_KEY);
 }
 
-/** 记录一次作答（综合学科 / 数学 AI 练习），仅登录后上报 */
+function emitCheckin(data: Record<string, unknown> | null | undefined) {
+  if (typeof window === 'undefined' || !data || !data.checkin) return;
+  window.dispatchEvent(
+    new CustomEvent('learn:checkin', {
+      detail: {
+        checkin: data.checkin,
+        justCompleted: data.justCompleted === true,
+        newAwards: Array.isArray(data.newAwards) ? data.newAwards : [],
+      },
+    })
+  );
+}
+
+/** 记录一次作答（综合学科 / 数学 AI 练习），仅登录后上报；返回的打卡结果会广播 learn:checkin 事件 */
 export function recordAttempt(input: AttemptInput) {
-  postJson('/api/me/attempt', input);
+  if (!syncEnabled || typeof window === 'undefined') return;
+  try {
+    fetch('/api/me/attempt', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify(input),
+      keepalive: true,
+    })
+      .then((res) => res.json())
+      .then((data) => emitCheckin(data as Record<string, unknown>))
+      .catch(() => {
+        /* 离线时忽略，下一次操作会重试 */
+      });
+  } catch {
+    /* ignore */
+  }
+}
+
+/** 一组 ≥8 题全对：告诉服务端今天 +1 星（每天 1 次） */
+export function claimPerfectGroup() {
+  if (!syncEnabled || typeof window === 'undefined') return;
+  try {
+    fetch('/api/me/checkin/event', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify({ type: 'perfect-group' }),
+      keepalive: true,
+    })
+      .then((res) => res.json())
+      .then((data) => emitCheckin(data as Record<string, unknown>))
+      .catch(() => {});
+  } catch {
+    /* ignore */
+  }
 }
 
 /** 保存“继续学习”的上次练习配置（本机 + 账号） */

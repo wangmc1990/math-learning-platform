@@ -58,6 +58,17 @@ export default function HeaderNav() {
                 {link.label}
               </Link>
             ))}
+            {user?.isParent ? (
+              <Link
+                href="/family"
+                className={`font-medium touch-target focus:outline-none focus:ring-2 focus:ring-primary-500 rounded-lg px-2 transition-colors ${
+                  isActive('/family') ? 'text-amber-600' : 'text-amber-700/80 hover:text-amber-700'
+                }`}
+                aria-label="家长看板"
+              >
+                家长看板
+              </Link>
+            ) : null}
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
@@ -123,6 +134,17 @@ export default function HeaderNav() {
                   {link.label}
                 </Link>
               ))}
+              {user?.isParent ? (
+                <Link
+                  href="/family"
+                  onClick={() => setIsMenuOpen(false)}
+                  className={`font-medium px-4 py-3 rounded-lg touch-target transition-colors ${
+                    isActive('/family') ? 'text-amber-700 bg-amber-50' : 'text-amber-700 hover:bg-amber-50'
+                  }`}
+                >
+                  家长看板
+                </Link>
+              ) : null}
               {user ? (
                 <Link
                   href="/profile"

@@ -506,3 +506,20 @@ export function mergeKaiqiao(userId: string, ids: string[]): Record<string, stri
   if (changed) writeJson('kaiqiao.json', all);
   return u;
 }
+
+/* ---------------- 用户查询（打卡 / 家长看板用） ---------------- */
+
+export function listUsers(): UserRec[] {
+  return readJson<UsersFile>('users.json', { users: [] }).users;
+}
+
+export function findUserByUsername(usernameRaw: string): UserRec | null {
+  const u = String(usernameRaw || '').trim().toLowerCase();
+  if (!u) return null;
+  return listUsers().find((x) => x.username.toLowerCase() === u) || null;
+}
+
+export function findUserById(id: string): UserRec | null {
+  if (!id) return null;
+  return listUsers().find((x) => x.id === id) || null;
+}

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { loginUser, toPublicUser } from '@/lib/store.server';
 import { attachSession, jsonError, readBody } from '@/lib/api.server';
+import { isParentUser } from '@/lib/checkin.server';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -35,7 +36,7 @@ export async function POST(req: NextRequest) {
       return jsonError(401, 'bad_credentials', '用户名或密码不正确');
     }
     fails.delete(key);
-    const res = NextResponse.json({ user: toPublicUser(out.user) });
+    const res = NextResponse.json({ user: { ...toPublicUser(out.user), isParent: isParentUser(out.user.id) } });
     attachSession(req, res, out.token);
     return res;
   } catch (e) {

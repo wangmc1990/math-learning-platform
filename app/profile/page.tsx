@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useUser } from '@/lib/user';
 import { KaiqiaoBoard } from '@/components/KaiqiaoProgress';
+import { CheckinBoard } from '@/components/DailyCheckin';
 import { SUBJECTS, SUBJECT_META, Subject, subjectLabel, gradeLabel } from '@/lib/questions';
 import type { LastConfig } from '@/lib/client';
 
@@ -212,6 +213,22 @@ export default function ProfilePage() {
           </div>
         </div>
       </div>
+
+      {user.isParent ? (
+        <Link
+          href="/family"
+          className="flex items-center justify-between gap-3 bg-amber-50 rounded-xl border border-amber-200 p-4 hover:bg-amber-100 transition-colors"
+        >
+          <div className="min-w-0">
+            <div className="text-sm font-semibold text-amber-800">家长看板</div>
+            <div className="text-xs text-amber-700/80 mt-0.5">看孩子的学习数据、今日打卡与星星，确认奖励兑换</div>
+          </div>
+          <span className="flex-shrink-0 text-sm font-medium text-amber-700">打开 →</span>
+        </Link>
+      ) : null}
+
+      {/* 每日打卡 · 星星 */}
+      <CheckinBoard />
 
       {/* 开窍进度 */}
       <KaiqiaoBoard />
