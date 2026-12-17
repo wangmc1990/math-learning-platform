@@ -53,3 +53,8 @@ coverage/
 
 # TypeScript cache
 *.tsbuildinfo
+
+# android build outputs / signing
+android/build/
+android/dist/
+android/*.jks

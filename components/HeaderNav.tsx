@@ -29,13 +29,17 @@ export default function HeaderNav() {
           <Link
             href="/"
             className="flex items-center gap-3 focus:outline-none focus:ring-2 focus:ring-primary-500 rounded-lg px-2 py-1"
-            aria-label="MathLab首页"
+            aria-label="开窍首页"
           >
-            <div className="w-8 h-8 sm:w-10 sm:h-10 bg-primary-600 rounded-lg flex items-center justify-center">
-              <span className="text-white text-lg sm:text-xl font-bold">M</span>
-            </div>
+            <img
+              src="/brand/logo-tile.png"
+              alt=""
+              width={40}
+              height={40}
+              className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg shadow-sm"
+            />
             <span className="text-lg sm:text-xl font-bold text-gray-900">
-              MathLab
+              开窍
             </span>
           </Link>
 

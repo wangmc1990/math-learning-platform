@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>开窍 · 网络未连接</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Noto Sans CJK SC", "Helvetica Neue", sans-serif;
+    background: #f8fafc;
+    color: #0f172a;
+    display: flex; align-items: center; justify-content: center;
+    padding: 24px;
+  }
+  .card {
+    width: 100%; max-width: 340px;
+    background: #fff; border-radius: 20px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .06), 0 12px 32px rgba(15, 23, 42, .08);
+    padding: 28px 22px 24px; text-align: center;
+  }
+  .mark {
+    width: 56px; height: 56px; border-radius: 16px; margin: 0 auto 16px;
+    background: linear-gradient(135deg, #3b82f6, #06b6d4);
+    color: #fff; font-size: 24px; font-weight: 700; line-height: 56px;
+    letter-spacing: 1px; font-family: "Noto Serif CJK SC", serif;
+    box-shadow: 0 6px 16px rgba(59, 130, 246, .35);
+  }
+  h1 { font-size: 20px; margin: 0 0 8px; letter-spacing: .02em; }
+  p { font-size: 14px; line-height: 1.6; color: #64748b; margin: 0 0 20px; }
+  a.btn {
+    display: block; text-decoration: none;
+    background: linear-gradient(135deg, #3b82f6, #06b6d4); color: #fff;
+    font-size: 16px; font-weight: 600;
+    padding: 13px 16px; border-radius: 12px;
+    box-shadow: 0 4px 14px rgba(59, 130, 246, .3);
+    -webkit-tap-highlight-color: transparent;
+  }
+  a.btn:active { opacity: .88; }
+  a.link { display: inline-block; margin-top: 14px; font-size: 13px; color: #64748b; text-decoration: none; padding: 6px 8px; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="mark">开窍</div>
+    <h1>网络开小差了</h1>
+    <p>检查一下网络连接，然后再试一次。<br />已经把刚才的页面记下来了。</p>
+    <a class="btn" href="kaiqiao://retry">重新加载</a>
+    <br />
+    <a class="link" href="kaiqiao://home">回到首页</a>
+  </div>
+</body>
+</html>
