@@ -178,8 +178,8 @@ export default function TopicPage({ params }: TopicPageProps) {
   
   return (
     <div className="min-h-screen bg-slate-50">
-      <header className="bg-white/90 backdrop-blur-md border-b border-gray-100 lg:sticky lg:top-16 lg:z-40">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-4">
+      <header data-sticky-top className="bg-white/90 backdrop-blur-md border-b border-gray-100 lg:sticky lg:top-16 lg:z-40">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3">
           <nav className="flex flex-wrap items-center gap-x-3 gap-y-1 sm:gap-4">
             <button 
               onClick={() => window.location.href = '/'}
@@ -195,7 +195,7 @@ export default function TopicPage({ params }: TopicPageProps) {
               <span className="text-xl font-bold text-primary-600">{topic.name.charAt(0)}</span>
               <div>
                 <h1 className="text-base sm:text-lg font-bold text-gray-900">{topic.name}</h1>
-                <p className="hidden sm:block text-xs text-gray-500">{topic.description}</p>
+                <p className="hidden xl:block text-xs text-gray-500">{topic.description}</p>
               </div>
             </div>
             <div className="flex items-center gap-2 ml-auto">
@@ -212,18 +212,20 @@ export default function TopicPage({ params }: TopicPageProps) {
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6">
-        <div className="space-y-5">
-          <div className="grid grid-cols-1 lg:grid-cols-10 gap-5">
-            <div className="lg:col-span-3">
-              <div className="sticky top-24">
+      <main className="max-w-7xl mx-auto px-3 sm:px-5 lg:px-8 py-3 sm:py-4 xl:py-6">
+        <div className="space-y-4 lg:space-y-5">
+          {/* 平板（md 起，含竖屏 768–1023）也采用左右分栏：左题目 / 右舞台，打开即可一屏看全动画 */}
+          <div className="grid grid-cols-1 md:grid-cols-10 gap-4 lg:gap-5">
+            <div className="md:col-span-4 lg:col-span-3">
+              <div className="md:sticky md:top-20 lg:top-[9rem]">
                 <MathProblemPanel topic={topic} state={state} calculatedState={calculatedState} onStateChange={handleStateChange} onProblemChange={handleProblemChange} />
               </div>
             </div>
 
-            <div className="lg:col-span-7">
-              <div className="bg-white rounded-lg shadow-sm border border-gray-100 p-3.5 sm:p-5">
-                <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div className="md:col-span-6 lg:col-span-7">
+              <div className="bg-white rounded-lg shadow-sm border border-gray-100 p-3 sm:p-4 xl:p-5">
+                {/* 舞台自带标题栏（xxx · 分步演示），这行仅在桌面大屏保留，平板上省出高度给动画 */}
+                <div className="hidden xl:flex flex-wrap items-center justify-between gap-2 mb-4">
                   <div className="flex items-center gap-3">
                     <div className="w-9 h-9 rounded-lg bg-primary-600 flex items-center justify-center">
                       <span className="text-white">◎</span>

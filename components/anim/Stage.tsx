@@ -48,6 +48,46 @@ export function Stage({ title, icon, subtitle, scenes, timeline, issue, kaiqiao,
   const lastSpokenRef = useRef('');
   const chipsRef = useRef<HTMLDivElement | null>(null);
   const activeChipRef = useRef<HTMLSpanElement | null>(null);
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const canvasRef = useRef<HTMLDivElement | null>(null);
+  // 画布最大高度：桌面 420；平板/手机按视口高度自适应，保证「标题 + 画布 + 字幕 + 公式 + 步骤点 + 控件」
+  // 整个舞台一屏看全，不用上下滑动。
+  const [canvasMaxH, setCanvasMaxH] = useState(420);
+
+  useEffect(() => {
+    const fit = () => {
+      const root = rootRef.current;
+      const canvas = canvasRef.current;
+      if (!root || !canvas) return;
+      // 画布以外的舞台高度（标题栏 / 字幕 / 公式条 / 步骤条 / 控件条 / 开窍条）
+      const chrome = root.offsetHeight - canvas.offsetHeight;
+      const viewportH = window.visualViewport?.height ?? window.innerHeight;
+      // 顶部吸顶导航会占掉一部分可视高度
+      let reservedTop = 0;
+      document.querySelectorAll<HTMLElement>('[data-sticky-top]').forEach((el) => {
+        if (window.getComputedStyle(el).position === 'sticky') reservedTop += el.offsetHeight;
+      });
+      // 舞台在首屏上部（平板/桌面分栏）：把舞台上方的标题区也算进去，首屏不滚动就能看全；
+      // 手机上舞台排在题目卡片下方，就按吸顶导航占位算（滚到舞台时同样一屏看全）。
+      const top = root.getBoundingClientRect().top;
+      const topInset = top >= 0 && top < viewportH * 0.45 ? top : reservedTop;
+      const avail = viewportH - topInset - chrome - 10;
+      const next = Math.max(180, Math.min(420, Math.floor(avail)));
+      setCanvasMaxH((prev) => (Math.abs(prev - next) > 1 ? next : prev));
+    };
+    fit();
+    window.addEventListener('resize', fit);
+    window.addEventListener('orientationchange', fit);
+    window.visualViewport?.addEventListener('resize', fit);
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(fit) : null;
+    if (ro && rootRef.current) ro.observe(rootRef.current);
+    return () => {
+      window.removeEventListener('resize', fit);
+      window.removeEventListener('orientationchange', fit);
+      window.visualViewport?.removeEventListener('resize', fit);
+      ro?.disconnect();
+    };
+  }, []);
 
   // 步骤切换时把当前公式条滚到可见（移动端公式条可横向滚动）
   useEffect(() => {
@@ -109,7 +149,7 @@ export function Stage({ title, icon, subtitle, scenes, timeline, issue, kaiqiao,
   const formulaScenes = scenes.map((s, i) => ({ s, i })).filter((x) => !!x.s.formula);
 
   return (
-    <div className="rounded-xl bg-white">
+    <div ref={rootRef} className="rounded-xl bg-white">
       {/* 标题栏 */}
       <div className="flex items-start justify-between gap-2 mb-2.5">
         <div className="flex items-center gap-2.5 min-w-0">
@@ -148,17 +188,23 @@ export function Stage({ title, icon, subtitle, scenes, timeline, issue, kaiqiao,
         </div>
       </div>
 
-      {/* 画布 */}
+      {/* 画布：按视口高度自适应，宽度按 520:360 比例收窄并居中 */}
       <div
-        className="w-full rounded-xl overflow-hidden border"
-        style={{ backgroundColor: 'var(--anim-canvas)', borderColor: 'var(--anim-grid)' }}
+        ref={canvasRef}
+        className="anim-canvas rounded-xl overflow-hidden border mx-auto"
+        style={{
+          backgroundColor: 'var(--anim-canvas)',
+          borderColor: 'var(--anim-grid)',
+          width: '100%',
+          maxWidth: Math.round((canvasMaxH * VIEW_W) / VIEW_H),
+        }}
       >
         <svg
           viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
           width="100%"
           role="img"
           aria-label={`${title}分步演示：${scene?.caption ?? ''}`}
-          style={{ display: 'block', maxHeight: 420 }}
+          style={{ display: 'block', width: '100%', height: 'auto', maxHeight: canvasMaxH }}
         >
           <title>{`${title}：${scene?.caption ?? ''}`}</title>
           {children}
