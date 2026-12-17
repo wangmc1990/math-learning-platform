@@ -256,7 +256,7 @@ export function TabbedExplainPanel({ topic, state }: TabbedExplainPanelProps) {
             <button
               onClick={handleExplain}
               disabled={isExplaining}
-              className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-lg hover:from-purple-600 hover:to-pink-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-purple-500/20"
+              className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <svg className={`w-5 h-5 ${isExplaining ? 'animate-spin' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -272,7 +272,7 @@ export function TabbedExplainPanel({ topic, state }: TabbedExplainPanelProps) {
                 <div className="space-y-3">
                   {explanation.map((step, index) => (
                     <div key={index} className="flex items-start gap-3 p-3 bg-white/60 rounded-lg">
-                      <span className="w-6 h-6 rounded-full bg-purple-100 text-purple-600 text-xs flex items-center justify-center flex-shrink-0 mt-0.5 font-bold">
+                      <span className="w-6 h-6 rounded-full bg-primary-100 text-primary-700 text-xs flex items-center justify-center flex-shrink-0 mt-0.5 font-bold">
                         {index + 1}
                       </span>
                       <p className="text-sm text-gray-600 leading-relaxed">{step}</p>
@@ -283,7 +283,7 @@ export function TabbedExplainPanel({ topic, state }: TabbedExplainPanelProps) {
             )}
 
             {explanation.length === 0 && (
-              <div className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-lg p-6 text-center">
+              <div className="bg-[#f3f5f9] rounded-lg p-6 text-center">
                 <div className="text-4xl mb-3">🤔</div>
                 <p className="text-sm text-gray-500">点击上方按钮获取 AI 讲解</p>
                 <p className="text-xs text-gray-400 mt-2">AI 将一步步讲解解题过程</p>
@@ -297,7 +297,7 @@ export function TabbedExplainPanel({ topic, state }: TabbedExplainPanelProps) {
             <button
               onClick={handleGenerateProblem}
               disabled={isGenerating}
-              className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-green-500 to-emerald-500 text-white rounded-lg hover:from-green-600 hover:to-emerald-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-green-500/20"
+              className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-[#1f8a5b] text-white rounded-lg hover:bg-[#18704a] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <svg className={`w-5 h-5 ${isGenerating ? 'animate-spin' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
@@ -307,7 +307,7 @@ export function TabbedExplainPanel({ topic, state }: TabbedExplainPanelProps) {
 
             {generatedProblem && (
               <div className="space-y-4">
-                <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-lg p-4">
+                <div className="bg-[#e6f4ee] rounded-lg p-4">
                   <div className="flex items-center justify-between mb-3">
                     <h3 className="text-sm font-medium text-green-700 flex items-center gap-2">
                       <span>📝</span> 变式练习
@@ -442,7 +442,7 @@ export function TabbedExplainPanel({ topic, state }: TabbedExplainPanelProps) {
             )}
 
             {!generatedProblem && (
-              <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-lg p-6 text-center">
+              <div className="bg-[#e6f4ee] rounded-lg p-6 text-center">
                 <div className="text-4xl mb-3">📚</div>
                 <p className="text-sm text-gray-500">点击上方按钮生成变式练习题</p>
                 <p className="text-xs text-gray-400 mt-2">通过练习加深对知识点的理解</p>

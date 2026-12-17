@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { topics, Topic } from '@/lib/topics';
 import ContinueCard from '@/components/ContinueCard';
+import HeroKnowledge from '@/components/HeroKnowledge';
 
 const gradeOptions = [
-  { value: 'all', label: '全部年级' },
+  { value: 'all', label: '全部' },
   { value: '3', label: '三年级' },
   { value: '4', label: '四年级' },
   { value: '5', label: '五年级' },
@@ -14,93 +15,99 @@ const gradeOptions = [
 ];
 
 const categoryOptions = [
-  { value: 'all', label: '全部类型' },
-  { value: 'sum-difference', label: '和差问题' },
+  { value: 'all', label: '全部' },
+  { value: 'sum-difference', label: '和差' },
   { value: 'sum-multiple', label: '和倍差倍' },
-  { value: 'distance', label: '行程问题' },
-  { value: 'area', label: '面积计算' },
-  { value: 'volume', label: '体积计算' },
+  { value: 'distance', label: '行程' },
+  { value: 'area', label: '面积' },
+  { value: 'volume', label: '体积' },
   { value: 'chicken-rabbit', label: '鸡兔同笼' },
-  { value: 'tree-planting', label: '植树问题' },
+  { value: 'tree-planting', label: '植树' },
   { value: 'fraction', label: '分数百分数' },
 ];
 
 const categoryGroups: Record<string, string[]> = {
-  'all': topics.map(t => t.id),
+  all: topics.map((t) => t.id),
   'sum-difference': ['sum-difference'],
   'sum-multiple': ['sum-multiple', 'difference-multiple'],
-  'distance': ['distance', 'meeting', 'chase', 'train-bridge', 'boat-stream'],
-  'area': ['area', 'triangle-area', 'trapezoid-area', 'parallelogram', 'circle', 'square', 'combined-shape'],
-  'volume': ['volume', 'cube', 'cylinder'],
+  distance: ['distance', 'meeting', 'chase', 'train-bridge', 'boat-stream'],
+  area: ['area', 'triangle-area', 'trapezoid-area', 'parallelogram', 'circle', 'square', 'combined-shape'],
+  volume: ['volume', 'cube', 'cylinder'],
   'chicken-rabbit': ['chicken-rabbit'],
   'tree-planting': ['tree-planting'],
-  'fraction': ['fraction', 'percentage', 'ratio'],
+  fraction: ['fraction', 'percentage', 'ratio'],
 };
 
-const TopicCard = ({ topic, index }: { topic: Topic; index: number }) => {
-  return (
+const topicNo = new Map(topics.map((t, i) => [t.id, String(i + 1).padStart(2, '0')]));
+
+const TopicRow = ({ topic }: { topic: Topic }) => (
+  <li className="border-b border-[#16223C]/10">
     <Link
       href={`/topic/${topic.id}`}
       aria-label={`查看${topic.name}，${topic.description}`}
-      className="group bg-white rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 p-5 border border-gray-100 hover:border-primary-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-1"
-      style={{ '--animation-delay': `${index * 0.05}s` } as React.CSSProperties}
+      className="topic-row group flex items-baseline gap-3 py-4 pl-1 pr-2 sm:gap-4"
     >
-      <div className="flex items-center gap-4">
-        <div className="w-12 h-12 rounded-lg bg-primary-50 flex items-center justify-center text-xl font-semibold text-primary-600 group-hover:bg-primary-100 transition-colors">
-          {topic.name.charAt(0)}
-        </div>
-        <div className="flex-1 min-w-0">
-          <h3 className="text-base font-semibold text-gray-900 group-hover:text-primary-600 transition-colors truncate">
+      <span className="topic-no" aria-hidden="true">
+        {topicNo.get(topic.id)}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+          <span className="topic-name text-[17px] font-semibold leading-snug text-[#16223C]">
             {topic.name}
-          </h3>
-          <p className="text-sm text-gray-500 mt-1 line-clamp-2">
-            {topic.description}
-          </p>
-        </div>
-        <div className="w-8 h-8 rounded-md bg-gray-50 flex items-center justify-center text-gray-400 group-hover:bg-primary-50 group-hover:text-primary-500 transition-colors flex-shrink-0">
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-          </svg>
-        </div>
-      </div>
-      
-      <div className="mt-4 pt-4 border-t border-gray-100">
-        <div className="flex items-center justify-between">
-          <div className="text-xs text-gray-400">
-            {topic.model.variables.length} 个变量
-          </div>
-          <div className="flex items-center gap-1.5">
-            {topic.grade.map((g) => (
-              <span
-                key={g}
-                className="px-2 py-0.5 bg-primary-50 text-primary-600 text-xs font-medium rounded-md"
-              >
-                {g}年级
-              </span>
-            ))}
-          </div>
-        </div>
-      </div>
+          </span>
+          <span className="text-xs text-[#5B6784]">
+            {topic.grade.map((g) => `${g}年级`).join('、')}
+          </span>
+        </span>
+        <span className="mt-1 block break-anywhere text-sm leading-relaxed text-[#5B6784]">
+          {topic.description}
+        </span>
+      </span>
+      <svg
+        className="mt-1 h-4 w-4 flex-shrink-0 self-center text-[#8793B0] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-[#2F49C6]"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+      >
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+      </svg>
     </Link>
-  );
-};
+  </li>
+);
 
 export default function HomePage() {
   const [selectedGrade, setSelectedGrade] = useState('all');
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [bankTotal, setBankTotal] = useState<number | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    fetch('/api/bank')
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((d: { total?: number }) => {
+        if (alive && typeof d.total === 'number') setBankTotal(d.total);
+      })
+      .catch(() => {
+        /* 题库数量取不到时不影响首页 */
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   const filteredTopics = useMemo(() => {
     return topics.filter((topic) => {
       if (selectedGrade !== 'all' && !topic.grade.includes(Number(selectedGrade))) {
         return false;
       }
-      
+
       const categoryIds = categoryGroups[selectedCategory] || [];
       if (selectedCategory !== 'all' && !categoryIds.includes(topic.id)) {
         return false;
       }
-      
+
       if (searchQuery) {
         const query = searchQuery.toLowerCase();
         return (
@@ -108,203 +115,220 @@ export default function HomePage() {
           topic.description.toLowerCase().includes(query)
         );
       }
-      
+
       return true;
     });
   }, [selectedGrade, selectedCategory, searchQuery]);
 
-  const stats = useMemo(() => {
-    const totalTopics = topics.length;
-    const totalEquations = topics.reduce((acc, t) => acc + t.model.equations.length, 0);
-    const totalVariables = topics.reduce((acc, t) => acc + t.model.variables.length, 0);
-    return { totalTopics, totalEquations, totalVariables };
-  }, []);
+  const hasFilter = selectedGrade !== 'all' || selectedCategory !== 'all' || searchQuery !== '';
+
+  const clearFilters = () => {
+    setSelectedGrade('all');
+    setSelectedCategory('all');
+    setSearchQuery('');
+  };
 
   return (
-    <div className="min-h-screen">
-      <section className="relative overflow-hidden bg-gradient-to-br from-primary-600 to-primary-800">
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 md:py-24">
-          <div className="text-center">
-            <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-1.5 sm:py-2 bg-white/10 rounded-full mb-5 sm:mb-8">
-              <span className="text-white/90 text-sm font-medium">小学数学母题交互学习平台</span>
-            </div>
-            
-            <h1 className="text-[28px] sm:text-4xl md:text-5xl font-bold text-white mb-4 sm:mb-6 leading-tight">
-              <span className="block">让数学学习</span>
-              <span className="block mt-2 text-primary-100">更有趣、更直观</span>
-            </h1>
-            
-            <p className="text-[15px] sm:text-base md:text-lg text-white/80 max-w-2xl mx-auto mb-7 sm:mb-10 leading-relaxed">
-              通过交互式可视化模型，帮助小学生理解数学母题的核心原理，
-              让抽象的数学概念变得生动易懂
-            </p>
-            
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 px-4 sm:px-0">
-              <Link
-                href="#topics"
-                aria-label="开始学习数学母题"
-                className="inline-flex items-center justify-center min-w-[140px] px-8 py-3 bg-white text-primary-700 font-semibold rounded-lg shadow-md hover:shadow-lg transition-all duration-200 active:scale-95 touch-target focus:outline-none focus:ring-2 focus:ring-primary-500"
-              >
-                开始学习
-              </Link>
-              <Link
-                href="/practice"
-                aria-label="进入AI智能练习"
-                className="inline-flex items-center justify-center min-w-[140px] px-8 py-3 bg-white/10 text-white font-semibold rounded-lg border border-white/20 hover:bg-white/20 transition-all duration-200 active:scale-95 touch-target focus:outline-none focus:ring-2 focus:ring-white/50"
-              >
-                AI 智能练习
-              </Link>
-            </div>
-            
-            <div className="mt-8 sm:mt-12 md:mt-16 grid grid-cols-3 gap-4 sm:gap-6 md:gap-10 max-w-lg mx-auto">
-              <div className="text-center">
-                <div className="text-2xl md:text-3xl font-bold text-white">{stats.totalTopics}</div>
-                <div className="text-xs md:text-sm text-white/70 mt-1">母题类型</div>
-              </div>
-              <div className="text-center">
-                <div className="text-2xl md:text-3xl font-bold text-white">{stats.totalEquations}</div>
-                <div className="text-xs md:text-sm text-white/70 mt-1">公式方程</div>
-              </div>
-              <div className="text-center">
-                <div className="text-2xl md:text-3xl font-bold text-white">{stats.totalVariables}</div>
-                <div className="text-xs md:text-sm text-white/70 mt-1">变量参数</div>
-              </div>
-            </div>
+    <div>
+      {/* ===== 开场：各种知识向中间汇聚 ===== */}
+      <section
+        className="relative isolate overflow-hidden border-b border-[#16223C]/10"
+        aria-labelledby="hero-title"
+      >
+        <HeroKnowledge className="absolute inset-0 h-full w-full" />
+        <div className="hero-veil pointer-events-none absolute inset-0" aria-hidden="true" />
+        <div className="hero-fade-bottom pointer-events-none absolute inset-x-0 bottom-0 h-20" aria-hidden="true" />
+
+        <div className="relative mx-auto flex min-h-[calc(100svh-64px)] max-w-6xl flex-col items-center justify-center px-5 pb-16 pt-12 text-center sm:px-8 sm:pb-20 sm:pt-16 lg:px-10">
+          <p className="hero-step hero-kicker" style={{ '--enter-delay': '0ms' } as React.CSSProperties}>
+            37 个母题，看懂了就开窍
+          </p>
+          <h1
+            id="hero-title"
+            className="hero-step hero-title mt-4"
+            style={{ '--enter-delay': '90ms' } as React.CSSProperties}
+          >
+            先看懂为什么，
+            <br />
+            再去做题。
+          </h1>
+          <p
+            className="hero-step hero-lede mx-auto mt-5"
+            style={{ '--enter-delay': '180ms' } as React.CSSProperties}
+          >
+            每个母题拆成 4 到 5 步：一句话、一个画面，让你看到公式是怎么来的。
+            可以暂停、回退、换数字，直到想明白。
+          </p>
+
+          <div
+            className="hero-step mt-8 flex w-full flex-col items-center justify-center gap-3 sm:w-auto sm:flex-row sm:items-center"
+            style={{ '--enter-delay': '270ms' } as React.CSSProperties}
+          >
+            <Link href="/topic/sum-difference" className="btn-ink w-full sm:w-auto">
+              看一个母题：和差问题
+            </Link>
+            <a href="#topics" className="btn-line w-full sm:w-auto">
+              翻母题目录
+            </a>
           </div>
+
+          <div
+            className="hero-step mt-10 flex max-w-2xl flex-wrap justify-center gap-x-8 gap-y-2 border-t border-[#16223C]/15 pt-4 text-sm text-[#414E6C]"
+            style={{ '--enter-delay': '360ms' } as React.CSSProperties}
+          >
+            <p>
+              <span className="font-display mr-1 text-[17px] font-bold text-[#16223C]">37</span>
+              个母题，分步动画讲解
+            </p>
+            <p>
+              <span className="font-display mr-1 text-[17px] font-bold text-[#16223C]">{bankTotal ?? 792}</span>
+              道综合学科题
+            </p>
+            <p>学习记录跟着账号走</p>
+          </div>
+
+          <a
+            href="#topics"
+            className="hero-step mt-8 inline-flex w-fit items-center gap-2 text-sm text-[#5B6784] hover:text-[#16223C]"
+            style={{ '--enter-delay': '430ms' } as React.CSSProperties}
+          >
+            <span>向下翻看目录</span>
+            <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+            </svg>
+          </a>
         </div>
-        
-        <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-slate-50 to-transparent" />
+
       </section>
 
       <ContinueCard />
 
-      <section id="topics" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 md:py-16">
-        <div className="text-center mb-6 md:mb-10">
-          <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-3">数学母题库</h2>
-          <p className="text-gray-600">选择年级和类型，找到适合你的数学学习内容</p>
-        </div>
-
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 md:p-6 mb-6 md:mb-8">
-          <div className="flex flex-col lg:flex-row gap-4 md:gap-6">
-            <div className="flex-1">
-              <label htmlFor="topic-search" className="block text-sm font-medium text-gray-700 mb-2">
-                搜索母题
-              </label>
-              <div className="relative">
-                <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                </svg>
-                <input
-                  id="topic-search"
-                  type="text"
-                  placeholder="搜索母题名称或描述..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  aria-label="搜索母题"
-                  className="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 text-gray-900 placeholder-gray-400"
-                />
-              </div>
-            </div>
-
-            <div className="lg:w-56 md:w-48">
-              <label htmlFor="grade-select" className="block text-sm font-medium text-gray-700 mb-2">
-                选择年级
-              </label>
-              <div className="relative">
-                <select
-                  id="grade-select"
-                  value={selectedGrade}
-                  onChange={(e) => setSelectedGrade(e.target.value)}
-                  aria-label="选择年级"
-                  className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 appearance-none cursor-pointer text-gray-900"
-                >
-                  {gradeOptions.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </select>
-                <svg className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                </svg>
-              </div>
-            </div>
-
-            <div className="lg:w-56 md:w-48">
-              <label htmlFor="category-select" className="block text-sm font-medium text-gray-700 mb-2">
-                选择类型
-              </label>
-              <div className="relative">
-                <select
-                  id="category-select"
-                  value={selectedCategory}
-                  onChange={(e) => setSelectedCategory(e.target.value)}
-                  aria-label="选择类型"
-                  className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 appearance-none cursor-pointer text-gray-900"
-                >
-                  {categoryOptions.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </select>
-                <svg className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                </svg>
-              </div>
-            </div>
+      {/* ===== 母题目录 ===== */}
+      <section id="topics" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-12 sm:px-8 sm:py-16 lg:px-10">
+        <div className="flex flex-col gap-3 border-b border-[#16223C]/15 pb-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h2 className="section-title">母题目录</h2>
+            <p className="mt-1.5 text-[15px] text-[#5B6784]">
+              选一个你正在学的题，点开就是分步画面。
+            </p>
           </div>
+          <p className="text-sm tabular-nums text-[#5B6784]" aria-live="polite">
+            显示 {filteredTopics.length} 个 / 共 {topics.length} 个
+          </p>
         </div>
 
-        <div className="flex items-center justify-between mb-4 md:mb-6">
-          <div className="flex items-center gap-2 text-sm text-gray-600">
-            <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
+        <div className="mt-5 space-y-4">
+          <div className="flex items-center gap-2 border-b border-[#16223C]/25 pb-1 focus-within:border-[#2F49C6]">
+            <svg className="h-5 w-5 flex-shrink-0 text-[#8793B0]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
-            共找到 <span className="font-semibold text-gray-900">{filteredTopics.length}</span> 个母题
+            <label htmlFor="topic-search" className="sr-only">
+              搜索母题
+            </label>
+            <input
+              id="topic-search"
+              type="search"
+              placeholder="搜索母题，比如“鸡兔同笼”"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full min-w-0 bg-transparent py-2 text-[15px] text-[#16223C] outline-none placeholder:text-[#8793B0]"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                className="min-h-[40px] flex-shrink-0 px-2 text-sm text-[#5B6784] hover:text-[#16223C]"
+              >
+                清空
+              </button>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-x-1 gap-y-1" role="group" aria-label="按年级筛选">
+            <span className="mr-1 text-sm text-[#8793B0]">年级</span>
+            {gradeOptions.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                aria-pressed={selectedGrade === option.value}
+                onClick={() => setSelectedGrade(option.value)}
+                className={`filter-tab ${selectedGrade === option.value ? 'is-active' : ''}`}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-x-1 gap-y-1" role="group" aria-label="按类型筛选">
+            <span className="mr-1 text-sm text-[#8793B0]">类型</span>
+            {categoryOptions.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                aria-pressed={selectedCategory === option.value}
+                onClick={() => setSelectedCategory(option.value)}
+                className={`filter-tab ${selectedCategory === option.value ? 'is-active' : ''}`}
+              >
+                {option.label}
+              </button>
+            ))}
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 md:gap-6">
-          {filteredTopics.map((topic, index) => (
-            <TopicCard key={topic.id} topic={topic} index={index} />
+        <ol className="topic-index mt-4 grid gap-x-10 md:grid-cols-2">
+          {filteredTopics.map((topic) => (
+            <TopicRow key={topic.id} topic={topic} />
           ))}
-        </div>
+        </ol>
 
         {filteredTopics.length === 0 && (
-          <div className="text-center py-12 md:py-16">
-            <div className="text-5xl md:text-6xl mb-4">🔍</div>
-            <h3 className="text-lg md:text-xl font-semibold text-gray-900 mb-2">未找到匹配的母题</h3>
-            <p className="text-gray-600">请尝试调整筛选条件或搜索关键词</p>
+          <div className="border-b border-[#16223C]/10 py-14 text-center">
+            <p className="font-display text-xl font-bold text-[#16223C]">没有符合条件的母题</p>
+            <p className="mt-2 text-sm text-[#5B6784]">换一个年级或类型，或者清空筛选再看看。</p>
+            {hasFilter && (
+              <button type="button" onClick={clearFilters} className="btn-line mt-5">
+                清空筛选
+              </button>
+            )}
           </div>
         )}
       </section>
 
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 md:py-16">
-        <div className="bg-gradient-to-r from-primary-600 to-primary-700 rounded-2xl p-6 md:p-10 text-white">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-            <div className="text-center md:text-left">
-              <h2 className="text-xl md:text-2xl font-bold mb-3">准备好开始数学学习之旅了吗？</h2>
-              <p className="text-white/80 max-w-xl text-sm md:text-base">
-                通过我们的交互式可视化模型，让孩子在玩中学、学中乐，轻松掌握小学数学核心知识
+      {/* ===== 综合学科 ===== */}
+      <section className="mx-auto max-w-6xl px-5 pb-14 sm:px-8 sm:pb-20 lg:px-10">
+        <div className="ink-panel relative overflow-hidden rounded-lg px-6 py-8 text-[#F3F5F9] sm:px-10 sm:py-12">
+          <div className="relative flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+            <div className="max-w-2xl">
+              <h2 className="font-display text-2xl font-bold leading-snug sm:text-3xl">
+                历史、地理、生物，{bankTotal ?? 792} 道题
+              </h2>
+              <p className="mt-3 text-[15px] leading-relaxed text-white/70">
+                七、八年级上下册的选择、填空和简答，每题带思考提示和解答。
+                做对的、做错的、收藏的，都记在同一个账号里。
               </p>
             </div>
-            <div className="flex flex-col sm:flex-row gap-3">
-              <Link
-                href="/lab"
-                aria-label="进入数学实验室"
-                className="inline-flex items-center justify-center min-w-[140px] px-8 py-3 bg-white text-primary-700 font-semibold rounded-lg shadow-md hover:shadow-lg transition-all duration-200 active:scale-95 touch-target focus:outline-none focus:ring-2 focus:ring-primary-500"
-              >
-                数学实验室
-              </Link>
-              <Link
-                href="/profile"
-                aria-label="查看学习进度"
-                className="inline-flex items-center justify-center min-w-[140px] px-8 py-3 bg-white/10 text-white font-semibold rounded-lg border border-white/20 hover:bg-white/20 transition-all duration-200 active:scale-95 touch-target focus:outline-none focus:ring-2 focus:ring-white/50"
-              >
-                学习进度
-              </Link>
-            </div>
+            <Link href="/subjects" className="btn-paper w-fit flex-shrink-0">
+              去综合学科
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* ===== 收尾 ===== */}
+      <section className="mx-auto max-w-6xl px-5 pb-16 sm:px-8 sm:pb-20 lg:px-10">
+        <div className="flex flex-col gap-6 border-t border-[#16223C]/15 pt-8 md:flex-row md:items-end md:justify-between">
+          <p className="font-display max-w-xl text-2xl leading-snug text-[#16223C] sm:text-[28px]">
+            看懂一题，
+            <br className="sm:hidden" />
+            就会了一类。
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <Link href="/practice" className="btn-line">
+              做数学练习
+            </Link>
+            <Link href="/lab" className="btn-line">
+              打开数学实验室
+            </Link>
           </div>
         </div>
       </section>

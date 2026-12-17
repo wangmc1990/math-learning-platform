@@ -108,7 +108,7 @@ export default function PracticePage() {
   const topic = topics.find((t) => t.id === selectedTopic);
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen">
       <header className="bg-white border-b border-gray-100">
         <div className="max-w-7xl mx-auto px-3 sm:px-4 py-3 sm:py-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -237,7 +237,7 @@ export default function PracticePage() {
           </aside>
 
           <section className="flex-1">
-            <div className="bg-gradient-to-r from-primary-600 to-primary-700 rounded-xl p-3.5 sm:p-5 text-white mb-4 sm:mb-5">
+            <div className="ink-panel rounded-xl p-3.5 sm:p-5 text-white mb-4 sm:mb-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="w-10 h-10 sm:w-12 sm:h-12 flex-shrink-0 bg-white/10 rounded-lg flex items-center justify-center text-lg sm:text-xl font-bold">

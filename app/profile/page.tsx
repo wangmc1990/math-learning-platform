@@ -169,7 +169,7 @@ export default function ProfilePage() {
   return (
     <div className="max-w-3xl mx-auto px-3 sm:px-6 py-4 sm:py-8 space-y-4 sm:space-y-5">
       {/* 账号卡片 */}
-      <div className="bg-gradient-to-r from-primary-600 to-primary-700 rounded-2xl p-4 sm:p-5 text-white">
+      <div className="ink-panel rounded-2xl p-4 sm:p-5 text-white">
         <div className="flex items-center gap-3">
           <div className="w-12 h-12 rounded-full bg-white/20 text-white text-xl font-bold flex items-center justify-center flex-shrink-0">
             {data.user.nickname.slice(0, 1)}
