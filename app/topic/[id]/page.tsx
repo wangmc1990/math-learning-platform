@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { getTopicById, Topic } from '@/lib/topics';
-import { MathState } from '@/core/mathEngine';
+import { MathState, evaluateTopic } from '@/core/mathEngine';
 import { VisualizationEngine } from '@/components/VisualizationEngine';
 import { MathProblemPanel } from '@/components/MathProblemPanel';
 import { TabbedExplainPanel } from '@/components/TabbedExplainPanel';
@@ -159,6 +159,16 @@ export default function TopicPage({ params }: TopicPageProps) {
         calculated.quotient = Math.floor((state.dividend ?? 23) / (state.divisor ?? 5));
         calculated.remainder = (state.dividend ?? 23) % (state.divisor ?? 5);
         break;
+      default: {
+        // 其余母题直接用 mathEngine 求值：变量值与公式/答案同源，不再显示 0
+        try {
+          const res = evaluateTopic(topic.id, state).state;
+          Object.assign(calculated, res);
+        } catch {
+          // 未知母题保持原样
+        }
+        break;
+      }
     }
     
     return calculated;

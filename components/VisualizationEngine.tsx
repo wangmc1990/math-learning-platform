@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useRef, useState, useMemo, useCallback, Suspense } from 'react';
-import dynamic from 'next/dynamic';
 import { Topic } from '@/lib/topics';
 import { MathState } from '@/core/mathEngine';
 import { smartFormatNumber, formatSpeed, formatTime, formatDistance } from '@/core/formatter';
@@ -9,37 +8,6 @@ import { Problem } from '@/core/generator';
 import { storyboardRegistry } from '@/components/anim/registry';
 import { StoryboardStage } from '@/components/anim/StoryboardStage';
 
-const MotionVisualization = dynamic(() => import('@/components/TopicVisualizations').then((mod) => ({ default: mod.MotionVisualization })), { ssr: false });
-const TriangleAreaVisualization = dynamic(() => import('@/components/TopicVisualizations').then((mod) => ({ default: mod.TriangleAreaVisualization })), { ssr: false });
-const CircleAreaVisualization = dynamic(() => import('@/components/TopicVisualizations').then((mod) => ({ default: mod.CircleAreaVisualization })), { ssr: false });
-const RemainderVisualization = dynamic(() => import('@/components/TopicVisualizations').then((mod) => ({ default: mod.RemainderVisualization })), { ssr: false });
-const AverageVisualization = dynamic(() => import('@/components/TopicVisualizations').then((mod) => ({ default: mod.AverageVisualization })), { ssr: false });
-const MultiplicationVisualization = dynamic(() => import('@/components/TopicVisualizations').then((mod) => ({ default: mod.MultiplicationVisualization })), { ssr: false });
-const TrapezoidAreaVisualization = dynamic(() => import('@/components/TopicVisualizations').then((mod) => ({ default: mod.TrapezoidAreaVisualization })), { ssr: false });
-
-const SquareAreaVisualization = dynamic(() => import('@/components/TopicVisualizations').then((mod) => ({ default: mod.SquareAreaVisualization })), { ssr: false });
-const NormalizationVisualization = dynamic(() => import('@/components/TopicVisualizations').then((mod) => ({ default: mod.NormalizationVisualization })), { ssr: false });
-const SummaryVisualization = dynamic(() => import('@/components/TopicVisualizations').then((mod) => ({ default: mod.SummaryVisualization })), { ssr: false });
-const AgeVisualization = dynamic(() => import('@/components/TopicVisualizations').then((mod) => ({ default: mod.AgeVisualization })), { ssr: false });
-const FractionVisualization = dynamic(() => import('@/components/TopicVisualizations').then((mod) => ({ default: mod.FractionVisualization })), { ssr: false });
-const PercentageVisualization = dynamic(() => import('@/components/TopicVisualizations').then((mod) => ({ default: mod.PercentageVisualization })), { ssr: false });
-const RatioVisualization = dynamic(() => import('@/components/TopicVisualizations').then((mod) => ({ default: mod.RatioVisualization })), { ssr: false });
-const ProfitLossVisualization = dynamic(() => import('@/components/TopicVisualizations').then((mod) => ({ default: mod.ProfitLossVisualization })), { ssr: false });
-const ReductionVisualization = dynamic(() => import('@/components/TopicVisualizations').then((mod) => ({ default: mod.ReductionVisualization })), { ssr: false });
-const ShareVisualization = dynamic(() => import('@/components/TopicVisualizations').then((mod) => ({ default: mod.ShareVisualization })), { ssr: false });
-const InclusionExclusionVisualization = dynamic(() => import('@/components/TopicVisualizations').then((mod) => ({ default: mod.InclusionExclusionVisualization })), { ssr: false });
-const DrawerVisualization = dynamic(() => import('@/components/TopicVisualizations').then((mod) => ({ default: mod.DrawerVisualization })), { ssr: false });
-const BoatStreamVisualization = dynamic(() => import('@/components/TopicVisualizations').then((mod) => ({ default: mod.BoatStreamVisualization })), { ssr: false });
-const ClockVisualization = dynamic(() => import('@/components/TopicVisualizations').then((mod) => ({ default: mod.ClockVisualization })), { ssr: false });
-const MatrixVisualization = dynamic(() => import('@/components/TopicVisualizations').then((mod) => ({ default: mod.MatrixVisualization })), { ssr: false });
-const ProjectVisualization = dynamic(() => import('@/components/TopicVisualizations').then((mod) => ({ default: mod.ProjectVisualization })), { ssr: false });
-const TrainBridgeVisualization = dynamic(() => import('@/components/EnhancedVisualizations').then((mod) => ({ default: mod.TrainBridgeVisualization })), { ssr: false });
-const ParallelogramAreaVisualization = dynamic(() => import('@/components/EnhancedVisualizations').then((mod) => ({ default: mod.ParallelogramAreaVisualization })), { ssr: false });
-const CombinedShapeVisualization = dynamic(() => import('@/components/EnhancedVisualizations').then((mod) => ({ default: mod.CombinedShapeVisualization })), { ssr: false });
-
-const Cuboid3DVisualization = dynamic(() => import('@/components/Volume3DVisualizations').then((mod) => ({ default: mod.Cuboid3DVisualization })), { ssr: false });
-const Cube3DVisualization = dynamic(() => import('@/components/Volume3DVisualizations').then((mod) => ({ default: mod.Cube3DVisualization })), { ssr: false });
-const Cylinder3DVisualization = dynamic(() => import('@/components/Volume3DVisualizations').then((mod) => ({ default: mod.Cylinder3DVisualization })), { ssr: false });
 
 interface VisualizationEngineProps {
   topic: Topic;
@@ -633,70 +601,7 @@ export const VisualizationEngine = React.memo(function VisualizationEngine({ top
     if (storyboard) {
       return <StoryboardStage spec={storyboard} state={state} />;
     }
-    switch (topic.id) {
-      case 'distance':
-        return <MotionVisualization state={state} onStateChange={onStateChange} />;
-      case 'train-bridge':
-        return <TrainBridgeVisualization state={state} />;
-      case 'combined-shape':
-        return <CombinedShapeVisualization state={state} />;
-      case 'triangle-area':
-        return <TriangleAreaVisualization state={state} onStateChange={onStateChange} />;
-      case 'circle':
-        return <CircleAreaVisualization state={state} onStateChange={onStateChange} />;
-      case 'remainder':
-        return <RemainderVisualization state={state} onStateChange={onStateChange} />;
-      case 'average':
-        return <AverageVisualization state={state} onStateChange={onStateChange} />;
-      case 'multiplication':
-        return <MultiplicationVisualization state={state} onStateChange={onStateChange} />;
-      case 'trapezoid-area':
-        return <TrapezoidAreaVisualization state={state} onStateChange={onStateChange} />;
-      case 'parallelogram':
-      case 'parallelogram-area':
-        return <ParallelogramAreaVisualization state={state} />;
-      case 'square':
-      case 'square-area':
-        return <SquareAreaVisualization state={state} onStateChange={onStateChange} />;
-      case 'normalization':
-        return <NormalizationVisualization state={state} onStateChange={onStateChange} />;
-      case 'summary':
-        return <SummaryVisualization state={state} onStateChange={onStateChange} />;
-      case 'age':
-        return <AgeVisualization state={state} onStateChange={onStateChange} />;
-      case 'fraction':
-        return <FractionVisualization state={state} onStateChange={onStateChange} />;
-      case 'percentage':
-        return <PercentageVisualization state={state} onStateChange={onStateChange} />;
-      case 'ratio':
-        return <RatioVisualization state={state} onStateChange={onStateChange} />;
-      case 'profit-loss':
-        return <ProfitLossVisualization state={state} onStateChange={onStateChange} />;
-      case 'reduction':
-        return <ReductionVisualization state={state} onStateChange={onStateChange} />;
-      case 'share':
-        return <ShareVisualization state={state} onStateChange={onStateChange} />;
-      case 'inclusion-exclusion':
-        return <InclusionExclusionVisualization state={state} onStateChange={onStateChange} />;
-      case 'drawer':
-        return <DrawerVisualization state={state} onStateChange={onStateChange} />;
-      case 'boat-stream':
-        return <BoatStreamVisualization state={state} onStateChange={onStateChange} />;
-      case 'clock':
-        return <ClockVisualization state={state} onStateChange={onStateChange} />;
-      case 'matrix':
-        return <MatrixVisualization state={state} onStateChange={onStateChange} />;
-      case 'project':
-        return <ProjectVisualization state={state} onStateChange={onStateChange} />;
-      case 'volume':
-        return <Cuboid3DVisualization state={state} />;
-      case 'cube':
-        return <Cube3DVisualization state={state} />;
-      case 'cylinder':
-        return <Cylinder3DVisualization state={state} />;
-      default:
-        return <DefaultVisualization topic={topic} state={state} />;
-    }
+    return <DefaultVisualization topic={topic} state={state} />;
   }, [topic, state, problem, onStateChange]);
 
   return (
