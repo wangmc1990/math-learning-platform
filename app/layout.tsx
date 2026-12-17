@@ -1,5 +1,5 @@
 import './globals.css';
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import HeaderNav from '@/components/HeaderNav';
 import BottomNav from '@/components/BottomNav';
 import { UserProvider } from '@/lib/user';
@@ -7,7 +7,12 @@ import { UserProvider } from '@/lib/user';
 export const metadata: Metadata = {
   title: 'MathLab - 小学数学母题交互学习系统',
   description: '基于母题的小学数学交互学习平台，通过可视化动画帮助学生理解数学概念',
-  viewport: 'width=device-width, initial-scale=1, viewport-fit=cover',
+};
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
   themeColor: '#3b82f6',
 };
 

@@ -11,10 +11,11 @@ const PI = Math.PI;
 function derive(state: MathState) {
   const r = Math.max(1, num(state.radius, 4));
   const height = Math.max(1, num(state.height, 8));
-  const baseArea = PI * r * r;
+  // 与 mathEngine 的 calculateCylinder 同口径（面积/体积取整），保证题干答案与模型一致
+  const baseArea = Math.floor(PI * r * r);
   const volume = baseArea * height;
   const side = 2 * PI * r * height;
-  const surface = 2 * baseArea + side;
+  const surface = Math.floor(2 * PI * r * r + 2 * PI * r * height);
   return { r, height, baseArea, volume, side, surface };
 }
 

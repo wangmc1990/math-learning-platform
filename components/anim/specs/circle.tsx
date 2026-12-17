@@ -10,18 +10,19 @@ const PI = Math.PI;
 
 function derive(state: MathState) {
   const r = Math.max(1, num(state.radius, 5));
-  const area = PI * r * r;
-  const circumference = 2 * PI * r;
-  return { r, area, circumference };
+  const diameter = 2 * r;
+  const circumference = Math.floor(2 * PI * r);
+  const area = Math.floor(PI * r * r);
+  return { r, diameter, area, circumference };
 }
 
 function buildScenes(state: MathState): Scene[] {
-  const { r, area, circumference } = derive(state);
+  const { r, diameter, area, circumference } = derive(state);
   return [
     {
       id: 'ci-1',
-      caption: `一个半径为 ${fmt(r)} 的圆。把圆平均分成 16 个小扇形。`,
-      formula: `半径 r = ${fmt(r)}`,
+      caption: `一个半径为 ${fmt(r)} 的圆，直径 = 2 × ${fmt(r)} = ${fmt(diameter)}。把圆平均分成 16 个小扇形。`,
+      formula: `半径 r = ${fmt(r)} · 直径 d = 2r = ${fmt(diameter)}`,
       durationMs: 2400,
     },
     {

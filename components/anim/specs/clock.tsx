@@ -11,7 +11,7 @@ function derive(state: MathState) {
   const rawH = Math.round(num(state.hour, 3));
   const h = (((rawH - 1) % 12) + 12) % 12 + 1; // 折算到 1..12
   const m = (((Math.round(num(state.minute, 4)) % 60) + 60) % 60);
-  const hourAngle = (h + m / 60) * 30;
+  const hourAngle = Math.floor((h + m / 60) * 30); // 与 mathEngine 一致（取整）
   const minuteAngle = m * 6;
   const raw = Math.abs(hourAngle - minuteAngle) % 360;
   const angle = raw > 180 ? 360 - raw : raw;

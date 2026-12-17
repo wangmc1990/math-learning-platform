@@ -18,6 +18,8 @@ function derive(state: MathState) {
 function getIssue(state: MathState): string | null {
   const k = Math.round(num(state.multiple, 2));
   if (k < 2) return '「倍数」至少要是 2：否则大数和小数一样多，就不是和倍问题了。';
+  const sum = Math.max(1, num(state.sum, 120));
+  if (sum % (k + 1) !== 0) return `和 ${fmt(sum)} 不能被（倍数 + 1）= ${fmt(k + 1)} 整除，小数会是 ${fmt(sum / (k + 1))}（页面答案会取整）；把和调到能整除的数更好。`;
   return null;
 }
 

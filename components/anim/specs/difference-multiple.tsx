@@ -18,7 +18,9 @@ function derive(state: MathState) {
 function getIssue(state: MathState): string | null {
   const k = Math.round(num(state.multiple, 3));
   if (k < 2) return '「倍数」至少要是 2：否则大数不比小数多，就没有「差倍」了。';
-  if (num(state.diff, 30) <= 0) return '「差」需要大于 0。';
+  const d = num(state.diff, 30);
+  if (d <= 0) return '「差」需要大于 0。';
+  if (d % (k - 1) !== 0) return `差 ${fmt(d)} 不能被（倍数 − 1）= ${fmt(k - 1)} 整除，小数会是 ${fmt(d / (k - 1))}（页面答案会取整）；把差调到能整除的数更好。`;
   return null;
 }
 

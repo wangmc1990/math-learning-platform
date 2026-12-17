@@ -27,13 +27,13 @@ function buildScenes(state: MathState): Scene[] {
     },
     {
       id: 'pl-2',
-      caption: `如果每人少分 1 个，不但把多的分完了，还差 ${fmt(loss)} 个 —— 这叫「亏」。`,
-      formula: `每人少 1 个 → 还差 ${fmt(loss)} 个`,
+      caption: `如果每人多分 1 个（每人分 ${fmt(unit + 1)} 个），不但把多的分完了，还差 ${fmt(loss)} 个 —— 这叫「亏」。`,
+      formula: `每人多 1 个 → 还差 ${fmt(loss)} 个`,
       durationMs: 2800,
     },
     {
       id: 'pl-3',
-      caption: `从「多 ${fmt(profit)} 个」到「差 ${fmt(loss)} 个」，一共相差 ${fmt(profit)} + ${fmt(loss)} = ${fmt(profit + loss)} 个；每人只少 1 个，所以人数 =（盈 + 亏）÷ 1 = ${fmt(people)} 人。`,
+      caption: `从「多 ${fmt(profit)} 个」到「差 ${fmt(loss)} 个」，一共相差 ${fmt(profit)} + ${fmt(loss)} = ${fmt(profit + loss)} 个；每人多 1 个，所以人数 =（盈 + 亏）÷ 1 = ${fmt(people)} 人。`,
       formula: `人数 = (${fmt(profit)} + ${fmt(loss)}) ÷ 1 = ${fmt(people)}`,
       durationMs: 3400,
     },
@@ -98,7 +98,7 @@ function ProfitLossScene({ state, step, progress }: StoryboardProps) {
           />
         ))}
         <Txt x={x0 + W / 2} y={186} size={16} fill={P.green}>
-          {`每人少 1 个 × ${fmt(people)} 人 = ${fmt(profit + loss)} 个`}
+          {`每人多 1 个 × ${fmt(people)} 人 = ${fmt(profit + loss)} 个`}
         </Txt>
         <Txt x={x0 + W / 2} y={230} size={18} weight={700} fill={P.green}>
           {`人数 = ${fmt(profit + loss)} ÷ 1 = ${fmt(people)} 人`}
