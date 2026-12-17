@@ -28,6 +28,8 @@ export interface StageProps {
   timeline: Timeline;
   /** 参数组合不合法时的提示（红色提示条） */
   issue?: string | null;
+  /** 已开窍（走到最后一步且已记录）时传入：显示“开窍”印章与开窍进度 */
+  kaiqiao?: { count: number; total: number } | null;
   /** SVG 画布内容（已按 step / progress 计算） */
   children: React.ReactNode;
 }
@@ -36,7 +38,7 @@ export interface StageProps {
  * 统一舞台：标题栏 + 16:9→13:9 画布 + 旁白字幕 + 公式条 + 进度点 + 控件条。
  * 所有母题共用这一份外壳，母题组件只负责画布内容。
  */
-export function Stage({ title, icon, subtitle, scenes, timeline, issue, children }: StageProps) {
+export function Stage({ title, icon, subtitle, scenes, timeline, issue, kaiqiao, children }: StageProps) {
   const { step, playing, speed, progress, toggle, next, prev, replay, goTo, setSpeed, reduced } = timeline;
   const scene = scenes[Math.min(step, scenes.length - 1)];
   const n = scenes.length;
@@ -273,6 +275,27 @@ export function Stage({ title, icon, subtitle, scenes, timeline, issue, children
           速度 {speed}×
         </button>
       </div>
+
+      {/* 开窍：走到最后一步，且已记入开窍进度 */}
+      {kaiqiao ? (
+        <div
+          role="status"
+          className="mt-3 flex items-center justify-between gap-3 rounded-lg px-3 py-2.5"
+          style={{ backgroundColor: 'var(--anim-amber-soft)', border: '1px solid rgba(217,119,6,0.35)' }}
+        >
+          <div className="min-w-0">
+            <div className="text-[13px] font-semibold sm:text-sm" style={{ color: 'var(--anim-ink)' }}>
+              这一步看懂了，这个母题就开窍了
+            </div>
+            <div className="mt-0.5 text-xs" style={{ color: 'var(--anim-muted)' }}>
+              已记入开窍进度：{kaiqiao.count} / {kaiqiao.total} 个母题
+            </div>
+          </div>
+          <span className="kaiqiao-stamp" aria-hidden="true">
+            开窍
+          </span>
+        </div>
+      ) : null}
     </div>
   );
 }

@@ -471,3 +471,38 @@ export function setPrefs(userId: string, patch: Prefs): Prefs {
   writeJson('prefs.json', all);
   return next;
 }
+
+/* ---------------- 开窍进度（母题分步演示走到最后一步） ---------------- */
+
+type KaiqiaoFile = Record<string, Record<string, string>>;
+
+export function getKaiqiao(userId: string): Record<string, string> {
+  return readJson<KaiqiaoFile>('kaiqiao.json', {})[userId] || {};
+}
+
+export function setKaiqiao(userId: string, topicId: string, on: boolean): Record<string, string> {
+  const all = readJson<KaiqiaoFile>('kaiqiao.json', {});
+  const u = (all[userId] ||= {});
+  if (on) {
+    if (!u[topicId]) u[topicId] = nowIso();
+  } else {
+    delete u[topicId];
+  }
+  writeJson('kaiqiao.json', all);
+  return u;
+}
+
+/** 登录后把本机的开窍记录并入账号（只增不减，保留最早的时间） */
+export function mergeKaiqiao(userId: string, ids: string[]): Record<string, string> {
+  const all = readJson<KaiqiaoFile>('kaiqiao.json', {});
+  const u = (all[userId] ||= {});
+  let changed = false;
+  for (const id of ids) {
+    if (id && !u[id]) {
+      u[id] = nowIso();
+      changed = true;
+    }
+  }
+  if (changed) writeJson('kaiqiao.json', all);
+  return u;
+}

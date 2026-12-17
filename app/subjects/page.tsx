@@ -192,7 +192,7 @@ export default function SubjectsPage() {
 
       {/* 开始练习 */}
       {termInfo && termInfo.total > 0 && (
-        <div className="ink-panel rounded-xl text-white p-4 sm:p-5 mb-4 sm:mb-6">
+        <div className="rounded-xl bg-gradient-to-r from-primary-600 to-cyan-600 text-white p-4 sm:p-5 mb-4 sm:mb-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
               <div className="font-semibold text-base sm:text-lg">随机练一组（10 题）</div>

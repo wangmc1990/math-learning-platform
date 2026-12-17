@@ -33,10 +33,10 @@ function configLabel(c: LastConfig): string {
   if (c.unit) parts.push(c.unit);
   parts.push(MODE_LABEL[c.mode || 'random'] || '练习');
   parts.push(`${c.count || 10} 题`);
-  return parts.join(' / ');
+  return parts.join(' · ');
 }
 
-/** 首页「书签条」：把账号 / 本机的上次练习配置直接接回练习页 */
+/** 首页「继续学习」条：把账号 / 本机的上次练习配置直接接回练习页 */
 export default function ContinueCard() {
   const { user, loading, syncedAt } = useUser();
   const [cfg, setCfg] = useState<LastConfig | null>(null);
@@ -52,37 +52,37 @@ export default function ContinueCard() {
   if (!cfg && !user) return null;
 
   return (
-    <div className="mx-auto max-w-6xl px-5 pt-6 sm:px-8 sm:pt-8 lg:px-10">
-      <div className="flex items-stretch overflow-hidden rounded-md border border-[#16223C]/15 bg-white">
-        <span className="w-1.5 flex-shrink-0 bg-[#E8831F]" aria-hidden="true" />
-        <div className="flex flex-1 flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-x-2 text-xs text-[#8793B0]">
-              <span className="font-medium text-[#C66A0D]">书签</span>
-              {user && <span>已登录：{user.nickname}</span>}
-            </div>
-            {cfg ? (
-              <div className="mt-0.5 break-anywhere text-[15px] font-medium text-[#16223C]">
-                <span className="text-[#2F49C6]">上次练到：</span>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-6">
+      <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-3.5 sm:p-4 flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          {user && <div className="text-xs text-gray-400">已登录：{user.nickname}</div>}
+          {cfg ? (
+            <>
+              <div className="text-sm font-medium text-gray-900 break-anywhere">
+                <span className="text-primary-600">继续上次：</span>
                 {configLabel(cfg)}
               </div>
-            ) : (
-              <div className="mt-0.5 text-[15px] font-medium text-[#16223C]">
-                综合学科（历史、地理、生物）已就绪
-              </div>
-            )}
-          </div>
-          <div className="flex flex-shrink-0 items-center">
-            {cfg ? (
-              <Link href={configHref(cfg)} className="btn-ink min-h-[44px] px-4 text-sm">
-                接着练
-              </Link>
-            ) : (
-              <Link href="/subjects" className="btn-ink min-h-[44px] px-4 text-sm">
-                去练习
-              </Link>
-            )}
-          </div>
+            </>
+          ) : (
+            <div className="text-sm font-medium text-gray-900">综合学科（历史 · 地理 · 生物）已就绪</div>
+          )}
+        </div>
+        <div className="flex-shrink-0 flex items-center gap-2">
+          {cfg ? (
+            <Link
+              href={configHref(cfg)}
+              className="min-h-[44px] px-4 inline-flex items-center rounded-lg bg-primary-600 text-white text-sm font-medium hover:bg-primary-700"
+            >
+              继续 →
+            </Link>
+          ) : (
+            <Link
+              href="/subjects"
+              className="min-h-[44px] px-4 inline-flex items-center rounded-lg bg-primary-600 text-white text-sm font-medium hover:bg-primary-700"
+            >
+              去练习 →
+            </Link>
+          )}
         </div>
       </div>
     </div>

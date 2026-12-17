@@ -74,7 +74,7 @@ export default function BottomNav() {
   return (
     <nav
       aria-label="底部导航"
-      className="md:hidden fixed bottom-0 left-0 right-0 z-50 border-t border-[#16223C]/10 bg-[#F3F5F9]/95 backdrop-blur-md shadow-[0_-2px_0_rgba(22,34,60,0.05)]"
+      className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md border-t border-gray-200 shadow-[0_-2px_12px_rgba(15,23,42,0.06)]"
     >
       <div
         className="flex items-stretch"
@@ -89,13 +89,13 @@ export default function BottomNav() {
               aria-label={item.label}
               aria-current={active ? 'page' : undefined}
               className={`relative flex-1 flex flex-col items-center justify-center gap-0.5 min-h-[58px] pt-1.5 pb-1 px-0.5 transition-colors ${
-                active ? 'text-[#2F49C6]' : 'text-[#6B7590] active:text-[#2F49C6]'
+                active ? 'text-primary-600' : 'text-gray-500 active:text-primary-600'
               }`}
             >
               {active && (
                 <span
                   aria-hidden="true"
-                  className="absolute top-0 left-1/2 -translate-x-1/2 h-[3px] w-8 rounded-b-full bg-[#E8831F]"
+                  className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-[3px] rounded-b-full bg-primary-600"
                 />
               )}
               {item.icon(active)}

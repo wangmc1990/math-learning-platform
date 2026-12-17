@@ -12,6 +12,7 @@ import {
   type LastConfig,
   type WrongItem,
 } from './client';
+import { clearKaiqiaoLocal, readKaiqiaoLocal, writeKaiqiaoLocal, type KaiqiaoMap } from './kaiqiao';
 
 export type PublicUser = { id: string; username: string; nickname: string; createdAt: string };
 
@@ -24,6 +25,10 @@ type UserCtx = {
   loading: boolean;
   /** 账号书库（收藏 / 错题）最近一次同步的时间戳，供页面在同步后刷新 */
   syncedAt: number;
+  /** 已开窍的母题：topicId -> 首次开窍时间（ISO） */
+  kaiqiao: KaiqiaoMap;
+  /** 把一个母题记为已开窍（分步演示走到最后一步时调用） */
+  markKaiqiao: (topicId: string) => void;
   login: (username: string, password: string) => Promise<AuthResult>;
   register: (username: string, password: string, nickname: string) => Promise<AuthResult>;
   logout: () => Promise<void>;
@@ -58,6 +63,9 @@ export function UserProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<PublicUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [syncedAt, setSyncedAt] = useState(0);
+  const [kaiqiao, setKaiqiaoState] = useState<KaiqiaoMap>({});
+  const kaiqiaoRef = useRef<KaiqiaoMap>({});
+  const userRef = useRef<PublicUser | null>(null);
   const bootRef = useRef(false);
 
   const pullLibrary = useCallback(async () => {
@@ -72,25 +80,75 @@ export function UserProvider({ children }: { children: ReactNode }) {
     if (r.ok && r.data.prefs) applyPrefsToLocal(r.data.prefs as Prefs);
   }, []);
 
+  const applyKaiqiao = useCallback((m: KaiqiaoMap) => {
+    kaiqiaoRef.current = m;
+    setKaiqiaoState(m);
+  }, []);
+
+  useEffect(() => {
+    userRef.current = user;
+  }, [user]);
+
+  /** 登录后：把本机的开窍记录并入账号，再拿回合并后的完整记录 */
+  const pullKaiqiao = useCallback(async () => {
+    const local = readKaiqiaoLocal();
+    const merge = Object.keys(local);
+    const r = await fetchJson('/api/me/kaiqiao', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(merge.length ? { merge } : {}),
+    });
+    if (!r.ok) return;
+    const server = (r.data.topics && typeof r.data.topics === 'object' ? r.data.topics : {}) as KaiqiaoMap;
+    const merged: KaiqiaoMap = { ...local };
+    for (const [id, at] of Object.entries(server)) {
+      if (!merged[id]) merged[id] = typeof at === 'string' ? at : new Date().toISOString();
+    }
+    writeKaiqiaoLocal(merged);
+    applyKaiqiao(merged);
+  }, [applyKaiqiao]);
+
+  /** 记录某个母题已开窍：本机立即生效；登录后同时写入账号 */
+  const markKaiqiao = useCallback(
+    (topicId: string) => {
+      if (!topicId) return;
+      const cur = kaiqiaoRef.current;
+      if (cur[topicId]) return;
+      const next: KaiqiaoMap = { ...cur, [topicId]: new Date().toISOString() };
+      writeKaiqiaoLocal(next);
+      applyKaiqiao(next);
+      if (userRef.current) {
+        void fetchJson('/api/me/kaiqiao', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ topicId }),
+        });
+      }
+    },
+    [applyKaiqiao]
+  );
+
   const refresh = useCallback(async () => {
     const r = await fetchJson('/api/auth/me');
     if (r.ok && r.data.user) {
       setUser(r.data.user as PublicUser);
       applyPrefsToLocal(r.data.prefs as Prefs);
       setSyncEnabled(true);
-      await pullLibrary();
+      await Promise.all([pullLibrary(), pullKaiqiao()]);
     } else {
       setUser(null);
       setSyncEnabled(false);
+      applyKaiqiao(readKaiqiaoLocal());
     }
     setLoading(false);
-  }, [pullLibrary]);
+  }, [pullLibrary, pullKaiqiao, applyKaiqiao]);
 
   useEffect(() => {
     if (bootRef.current) return;
     bootRef.current = true;
+    applyKaiqiao(readKaiqiaoLocal());
     void refresh();
-  }, [refresh]);
+  }, [refresh, applyKaiqiao]);
 
   /** 登录 / 注册成功后：把本机（未登录时）的收藏和错题并入账号，再拿回合并后的书库 */
   const afterAuth = useCallback(
@@ -110,9 +168,9 @@ export function UserProvider({ children }: { children: ReactNode }) {
       } else {
         await pullLibrary();
       }
-      await applyPrefsFromServer();
+      await Promise.all([applyPrefsFromServer(), pullKaiqiao()]);
     },
-    [pullLibrary, applyPrefsFromServer]
+    [pullLibrary, applyPrefsFromServer, pullKaiqiao]
   );
 
   const login = useCallback(
@@ -151,13 +209,15 @@ export function UserProvider({ children }: { children: ReactNode }) {
     await fetchJson('/api/auth/logout', { method: 'POST' });
     setSyncEnabled(false);
     clearLibraryCache();
+    clearKaiqiaoLocal();
+    applyKaiqiao({});
     setUser(null);
     setSyncedAt(Date.now());
-  }, []);
+  }, [applyKaiqiao]);
 
   const value = useMemo<UserCtx>(
-    () => ({ user, loading, syncedAt, login, register, logout, refresh }),
-    [user, loading, syncedAt, login, register, logout, refresh]
+    () => ({ user, loading, syncedAt, kaiqiao, markKaiqiao, login, register, logout, refresh }),
+    [user, loading, syncedAt, kaiqiao, markKaiqiao, login, register, logout, refresh]
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

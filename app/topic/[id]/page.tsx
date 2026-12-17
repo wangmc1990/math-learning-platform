@@ -177,8 +177,8 @@ export default function TopicPage({ params }: TopicPageProps) {
   const calculatedState = getCalculatedState();
   
   return (
-    <div className="min-h-screen">
-      <header className="border-b border-[#16223C]/10 bg-[#F3F5F9]/92 backdrop-blur-md lg:sticky lg:top-16 lg:z-40">
+    <div className="min-h-screen bg-slate-50">
+      <header className="bg-white/90 backdrop-blur-md border-b border-gray-100 lg:sticky lg:top-16 lg:z-40">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-4">
           <nav className="flex flex-wrap items-center gap-x-3 gap-y-1 sm:gap-4">
             <button 

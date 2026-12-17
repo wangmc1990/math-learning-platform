@@ -1,30 +1,20 @@
 import './globals.css';
 import type { Metadata, Viewport } from 'next';
-import Link from 'next/link';
 import HeaderNav from '@/components/HeaderNav';
 import BottomNav from '@/components/BottomNav';
-import BrandMark from '@/components/BrandMark';
 import { UserProvider } from '@/lib/user';
 
 export const metadata: Metadata = {
-  title: 'MathLab 小学数学母题',
-  description: '37 个小学数学母题的分步动画演示：每一步讲清楚公式是怎么来的。',
+  title: 'MathLab - 小学数学母题交互学习系统',
+  description: '基于母题的小学数学交互学习平台，通过可视化动画帮助学生理解数学概念',
 };
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#f3f5f9',
+  themeColor: '#3b82f6',
 };
-
-const footerLinks = [
-  { href: '/', label: '母题库' },
-  { href: '/subjects', label: '综合学科' },
-  { href: '/practice', label: '数学练习' },
-  { href: '/lab', label: '数学实验室' },
-  { href: '/profile', label: '学习进度' },
-];
 
 export default function RootLayout({
   children,
@@ -33,38 +23,29 @@ export default function RootLayout({
 }) {
   return (
     <html lang="zh-CN" className="scroll-smooth">
-      <body className="min-h-screen">
+      <body className="min-h-screen bg-slate-50">
+        {/* 首屏绘制前判断：本会话已看过开场（或开启减少动态效果）时先隐藏开场层，避免闪一下 */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{var s=sessionStorage.getItem('learn_intro_seen_v1')==='1';var f=location.search.indexOf('intro')!==-1;var r=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;if((s&&!f)||r)document.documentElement.classList.add('intro-seen');}catch(e){}",
+          }}
+        />
         <UserProvider>
           <HeaderNav />
-          <main className="min-h-[60vh]">
+          <main className="min-h-screen">
             {children}
           </main>
-          <footer className="mt-12 border-t border-[#16223C]/10">
-            <div className="mx-auto flex max-w-6xl flex-col gap-6 px-5 py-8 sm:px-8 md:flex-row md:items-start md:justify-between lg:px-10">
-              <div>
-                <div className="flex items-center gap-2.5">
-                  <BrandMark className="h-7 w-7" />
-                  <span className="font-display text-[19px] font-bold tracking-tight text-[#16223C]">MathLab</span>
+          <footer className="bg-white border-t border-gray-100 mt-10 sm:mt-12">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 md:py-8">
+              <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-lg flex items-center justify-center">
+                    <span className="text-white text-sm font-bold">M</span>
+                  </div>
+                  <span className="font-semibold text-gray-900">MathLab</span>
                 </div>
-                <p className="mt-2 max-w-sm text-sm leading-relaxed text-[#5B6784]">
-                  小学数学母题的分步动画演示。先看懂为什么，再去做题。
-                </p>
-              </div>
-              <div className="flex flex-wrap gap-x-7 gap-y-2 text-sm">
-                {footerLinks.map((l) => (
-                  <Link
-                    key={l.href}
-                    href={l.href}
-                    className="inline-flex min-h-[36px] items-center text-[#414E6C] hover:text-[#2F49C6]"
-                  >
-                    {l.label}
-                  </Link>
-                ))}
-              </div>
-            </div>
-            <div className="border-t border-[#16223C]/8">
-              <div className="mx-auto max-w-6xl px-5 py-4 text-xs text-[#8793B0] sm:px-8 lg:px-10">
-                MathLab　learn.818ysz.com
+                <p className="text-sm text-gray-600 text-center">小学数学母题交互学习系统 - 让数学学习更有趣</p>
               </div>
             </div>
           </footer>
