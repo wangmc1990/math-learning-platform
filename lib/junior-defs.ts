@@ -1,5 +1,5 @@
 /**
- * 初中数学母题（北师大版 · 六三学制，七~九年级，首批 55 个）元数据与计算。
+ * 初中数学母题（北师大版 · 六三学制，七~九年级，共 97 个）元数据与计算。
  * 纯数据/纯函数（不依赖 React），供 topics.ts、mathEngine、generator、题页与动画 spec 共用。
  */
 
@@ -668,6 +668,9 @@ defs.push({
   problem: (s) => `⊙O 的半径 r = ${s.r}，弦 AB 的弦心距 d = ${Math.min(s.d, s.r - 1)}。作弦心距后，半弦长是多少？直径所对的圆周角是多少度？`,
   gen: () => { const r = ri(4, 8), d = ri(2, r - 1); const half = Math.sqrt(r * r - d * d); return { variables: { r, d }, answer: { half: R2(half), right: 90 }, question: `⊙O 的半径 r = ${r}，弦 AB 的弦心距 d = ${d}。作弦心距后，半弦长是多少？直径所对的圆周角是多少度？` }; },
 });
+
+import { extraDefs } from './junior-defs-extra';
+defs.push(...extraDefs);
 
 export const juniorDefs: JuniorDef[] = defs;
 export const juniorDefMap: Record<string, JuniorDef> = Object.fromEntries(defs.map((d) => [d.id, d]));

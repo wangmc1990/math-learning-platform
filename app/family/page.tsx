@@ -443,7 +443,7 @@ function ChildCard({
             pct={Math.min(100, Math.round((c.goals.streakMonth.current / c.goals.streakMonth.target) * 100))}
           />
           <GoalRow label={`数学母题全部开窍（${c.kaiqiaoCount}/${c.topicTotal}）`} done={c.goals.kaiqiaoAll.done} pct={Math.round((c.kaiqiaoCount / Math.max(1, c.topicTotal)) * 100)} />
-          <GoalRow label={`七~九年级初中 55 个母题全开窍（${c.juniorKaiqiaoCount}/${c.juniorTotal}）`} done={c.goals.juniorAll.done} pct={Math.round((c.juniorKaiqiaoCount / Math.max(1, c.juniorTotal)) * 100)} />
+          <GoalRow label={`七~九年级初中 ${c.juniorTotal} 个母题全开窍（${c.juniorKaiqiaoCount}/${c.juniorTotal}）`} done={c.goals.juniorAll.done} pct={Math.round((c.juniorKaiqiaoCount / Math.max(1, c.juniorTotal)) * 100)} />
           <GoalRow label={`综合学科错题清零（现在 ${c.wrongCount} 道错题）`} done={c.goals.wrongZero.done} />
         </div>
       </div>

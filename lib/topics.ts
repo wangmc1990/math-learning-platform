@@ -27,7 +27,7 @@ export type Topic = {
   category?: string;
 };
 
-// 初中母题（北师大版六三制，首批 55 个）来自 lib/junior-defs.ts
+// 初中母题（北师大版六三制，97 个）来自 lib/junior-defs.ts
 import { juniorDefs } from './junior-defs';
 
 const juniorTopics: Topic[] = juniorDefs.map((d) => ({
@@ -862,7 +862,7 @@ export const topics: Topic[] = [
   },
 ];
 
-// 追加初中 55 个母题
+// 追加初中 97 个母题
 topics.push(...juniorTopics);
 
 export function getTopicById(id: string): Topic | undefined {
