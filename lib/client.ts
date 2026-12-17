@@ -25,10 +25,32 @@ export type WrongItem = {
   lastAt: string;
 };
 
+export type LastConfig = {
+  subject?: string;
+  grade?: string;
+  term?: string;
+  unit?: string;
+  type?: string;
+  mode?: string;
+  count?: number;
+  at?: string;
+};
+
+export type AttemptInput = {
+  qid: string;
+  module: 'subject' | 'math';
+  correct: boolean;
+  subject?: string;
+  grade?: string | number;
+  term?: string;
+  unit?: string;
+};
+
 const FAV_KEY = 'learn_fav_v1';
 const WRONG_KEY = 'learn_wrong_v1';
 const AUTOREAD_KEY = 'learn_autoread_v1';
 const AUTONEXT_KEY = 'learn_autonext_v1';
+const LAST_CFG_KEY = 'learn_last_cfg_v1';
 
 function safeGet(key: string): string | null {
   if (typeof window === 'undefined') return null;
@@ -47,6 +69,86 @@ function safeSet(key: string, value: string) {
     /* quota / privacy mode */
   }
 }
+
+function safeRemove(key: string) {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.removeItem(key);
+  } catch {
+    /* ignore */
+  }
+}
+
+/* ---------------- 账号同步（登录后启用） ---------------- */
+
+let syncEnabled = false;
+
+/** 由 UserProvider 在登录/退出时调用：登录后收藏、错题、作答记录会写入账号 */
+export function setSyncEnabled(v: boolean) {
+  syncEnabled = v;
+}
+
+export function isSyncEnabled(): boolean {
+  return syncEnabled;
+}
+
+function postJson(url: string, body: unknown) {
+  if (!syncEnabled || typeof window === 'undefined') return;
+  try {
+    fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify(body),
+      keepalive: true,
+    }).catch(() => {
+      /* 离线时忽略，下一次操作会重试 */
+    });
+  } catch {
+    /* ignore */
+  }
+}
+
+/** 把账号里的收藏 / 错题写入本机缓存，供各模块直接读取 */
+export function writeLibraryCache(favorites: FavItem[], wrongs: WrongItem[]) {
+  safeSet(FAV_KEY, JSON.stringify(Array.isArray(favorites) ? favorites : []));
+  const map: Record<string, WrongItem> = {};
+  for (const w of Array.isArray(wrongs) ? wrongs : []) {
+    if (w && w.id) map[w.id] = w;
+  }
+  safeSet(WRONG_KEY, JSON.stringify(map));
+}
+
+/** 退出登录后清掉本机缓存，避免下一位使用者看到上一位的数据 */
+export function clearLibraryCache() {
+  safeRemove(FAV_KEY);
+  safeRemove(WRONG_KEY);
+}
+
+/** 记录一次作答（综合学科 / 数学 AI 练习），仅登录后上报 */
+export function recordAttempt(input: AttemptInput) {
+  postJson('/api/me/attempt', input);
+}
+
+/** 保存“继续学习”的上次练习配置（本机 + 账号） */
+export function saveLastConfig(cfg: LastConfig) {
+  const next = { ...cfg, at: new Date().toISOString() };
+  safeSet(LAST_CFG_KEY, JSON.stringify(next));
+  postJson('/api/me/prefs', { lastConfig: next });
+}
+
+export function readLastConfig(): LastConfig | null {
+  const raw = safeGet(LAST_CFG_KEY);
+  if (!raw) return null;
+  try {
+    const obj = JSON.parse(raw);
+    return obj && typeof obj === 'object' ? (obj as LastConfig) : null;
+  } catch {
+    return null;
+  }
+}
+
+/* ---------------- 收藏 ---------------- */
 
 export function readFavorites(): FavItem[] {
   const raw = safeGet(FAV_KEY);
@@ -74,6 +176,7 @@ export function toggleFavorite(q: Question): boolean {
   if (idx >= 0) {
     list.splice(idx, 1);
     writeFavorites(list);
+    postJson('/api/me/fav', { qid: q.id, on: false });
     return false;
   }
   list.unshift({
@@ -87,15 +190,16 @@ export function toggleFavorite(q: Question): boolean {
     savedAt: new Date().toISOString(),
   });
   writeFavorites(list);
+  postJson('/api/me/fav', { qid: q.id, on: true });
   return true;
 }
 
 export function removeFavorite(id: string) {
   writeFavorites(readFavorites().filter((f) => f.id !== id));
+  postJson('/api/me/fav', { qid: id, on: false });
 }
 
 /* ---------------- 错题本 ---------------- */
-
 export function readWrong(): Record<string, WrongItem> {
   const raw = safeGet(WRONG_KEY);
   if (!raw) return {};
@@ -126,6 +230,7 @@ export function addWrong(q: Question) {
     lastAt: new Date().toISOString(),
   };
   writeWrong(map);
+  postJson('/api/me/wrong', { qid: q.id, on: true });
 }
 
 export function removeWrong(id: string) {
@@ -134,10 +239,12 @@ export function removeWrong(id: string) {
     delete map[id];
     writeWrong(map);
   }
+  postJson('/api/me/wrong', { qid: id, on: false });
 }
 
 export function clearWrong() {
   writeWrong({});
+  postJson('/api/me/wrong', { clear: true });
 }
 
 /* ---------------- 偏好 ---------------- */
@@ -148,6 +255,7 @@ export function readAutoRead(): boolean {
 
 export function saveAutoRead(v: boolean) {
   safeSet(AUTOREAD_KEY, v ? '1' : '0');
+  postJson('/api/me/prefs', { autoRead: v });
 }
 
 export function readAutoNext(): boolean {
@@ -156,6 +264,15 @@ export function readAutoNext(): boolean {
 
 export function saveAutoNext(v: boolean) {
   safeSet(AUTONEXT_KEY, v ? '1' : '0');
+  postJson('/api/me/prefs', { autoNext: v });
+}
+
+/** 登录后把账号里的偏好写回本机（只覆盖账号里有的字段） */
+export function applyPrefsToLocal(prefs: { autoRead?: boolean; autoNext?: boolean; lastConfig?: LastConfig | null } | null | undefined) {
+  if (!prefs) return;
+  if (typeof prefs.autoRead === 'boolean') safeSet(AUTOREAD_KEY, prefs.autoRead ? '1' : '0');
+  if (typeof prefs.autoNext === 'boolean') safeSet(AUTONEXT_KEY, prefs.autoNext ? '1' : '0');
+  if (prefs.lastConfig) safeSet(LAST_CFG_KEY, JSON.stringify(prefs.lastConfig));
 }
 
 /* ---------------- 语音朗读（浏览器自带 TTS，零成本） ---------------- */

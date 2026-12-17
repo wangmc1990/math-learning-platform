@@ -2,6 +2,7 @@ import './globals.css';
 import type { Metadata } from 'next';
 import HeaderNav from '@/components/HeaderNav';
 import BottomNav from '@/components/BottomNav';
+import { UserProvider } from '@/lib/user';
 
 export const metadata: Metadata = {
   title: 'MathLab - 小学数学母题交互学习系统',
@@ -18,24 +19,26 @@ export default function RootLayout({
   return (
     <html lang="zh-CN" className="scroll-smooth">
       <body className="min-h-screen bg-slate-50">
-        <HeaderNav />
-        <main className="min-h-screen">
-          {children}
-        </main>
-        <footer className="bg-white border-t border-gray-100 mt-10 sm:mt-12">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 md:py-8">
-            <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-lg flex items-center justify-center">
-                  <span className="text-white text-sm font-bold">M</span>
+        <UserProvider>
+          <HeaderNav />
+          <main className="min-h-screen">
+            {children}
+          </main>
+          <footer className="bg-white border-t border-gray-100 mt-10 sm:mt-12">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 md:py-8">
+              <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-lg flex items-center justify-center">
+                    <span className="text-white text-sm font-bold">M</span>
+                  </div>
+                  <span className="font-semibold text-gray-900">MathLab</span>
                 </div>
-                <span className="font-semibold text-gray-900">MathLab</span>
+                <p className="text-sm text-gray-600 text-center">小学数学母题交互学习系统 - 让数学学习更有趣</p>
               </div>
-              <p className="text-sm text-gray-600 text-center">小学数学母题交互学习系统 - 让数学学习更有趣</p>
             </div>
-          </div>
-        </footer>
-        <BottomNav />
+          </footer>
+          <BottomNav />
+        </UserProvider>
       </body>
     </html>
   );

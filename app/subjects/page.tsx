@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { SUBJECTS, SUBJECT_META, Subject } from '@/lib/questions';
 import { readFavorites, readWrong } from '@/lib/client';
+import { useUser } from '@/lib/user';
 
 type UnitInfo = { name: string; total: number; single: number; short: number };
 type TermInfo = { total: number; units: UnitInfo[] };
@@ -41,6 +42,7 @@ export default function SubjectsPage() {
   const [term, setTerm] = useState<string>('上');
   const [favCount, setFavCount] = useState(0);
   const [wrongCount, setWrongCount] = useState(0);
+  const { user, syncedAt } = useUser();
 
   useEffect(() => {
     let alive = true;
@@ -52,12 +54,15 @@ export default function SubjectsPage() {
       .catch(() => {
         if (alive) setLoadError(true);
       });
-    setFavCount(readFavorites().length);
-    setWrongCount(Object.keys(readWrong()).length);
     return () => {
       alive = false;
     };
   }, []);
+
+  useEffect(() => {
+    setFavCount(readFavorites().length);
+    setWrongCount(Object.keys(readWrong()).length);
+  }, [syncedAt]);
 
   const subjectInfo = meta?.subjects?.[subject];
   const grades = useMemo(() => {
@@ -93,7 +98,7 @@ export default function SubjectsPage() {
       <div className="mb-6">
         <h1 className="text-xl sm:text-2xl font-bold text-gray-900">综合学科</h1>
         <p className="text-gray-500 mt-1">
-          历史 · 地理 · 生物 ｜ 七、八年级 ｜ 贴近深圳 / 广东常考题型
+          历史 · 地理 · 生物 ｜ 七、八年级 ｜ 全国常考题型 + 热点情境
         </p>
         <p className="text-gray-500 text-sm mt-1">
           选择题为主、穿插问答题；每题带提示、分步解析与语音朗读，答错可重选一次。
@@ -229,6 +234,21 @@ export default function SubjectsPage() {
       )}
 
       {/* 收藏 / 错题 */}
+      {user ? (
+        <div className="mb-3 text-xs text-gray-500 flex items-center justify-between gap-2">
+          <span>已登录「{user.nickname}」：收藏、错题和学习进度会自动同步到账号。</span>
+          <Link href="/profile" className="flex-shrink-0 text-primary-600 hover:underline">
+            学习进度 →
+          </Link>
+        </div>
+      ) : (
+        <div className="mb-3 text-xs text-gray-500 flex items-center justify-between gap-2">
+          <span>尚未登录：做题记录只保存在这台设备上。</span>
+          <Link href="/login?next=/subjects" className="flex-shrink-0 text-primary-600 hover:underline">
+            登录同步 →
+          </Link>
+        </div>
+      )}
       <div className="grid grid-cols-2 gap-3 sm:gap-4 mb-4 sm:mb-6">
         <Link
           href={favCount > 0 ? `/subjects/practice?mode=fav&subject=${subject}&count=50` : '/favorites'}
@@ -301,7 +321,7 @@ export default function SubjectsPage() {
       </div>
 
       <div className="mt-8 text-sm text-gray-500">
-        题目按近年深圳 / 广东期末与中考的常考题型结构编写（改编原创），标注于每题解析中。
+        题目按近年全国各省市中考 / 期末的常考题型结构编写（改编原创），并穿插当下热点情境，标注于每题解析中。
         更多单元与年级的题目会陆续补充。
       </div>
     </div>

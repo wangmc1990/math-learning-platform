@@ -3,6 +3,7 @@
 import { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { topics, Topic } from '@/lib/topics';
+import ContinueCard from '@/components/ContinueCard';
 
 const gradeOptions = [
   { value: 'all', label: '全部年级' },
@@ -174,6 +175,8 @@ export default function HomePage() {
         
         <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-slate-50 to-transparent" />
       </section>
+
+      <ContinueCard />
 
       <section id="topics" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 md:py-16">
         <div className="text-center mb-6 md:mb-10">

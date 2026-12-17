@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useRef } from 'react';
+import { recordAttempt } from '@/lib/client';
 import { topics } from '@/lib/topics';
 import { generateProblem, analyzeMistake, Problem, MistakeAnalysis } from '@/core/generator';
 import { MathState } from '@/core/mathEngine';
@@ -53,6 +54,7 @@ export default function PracticePage() {
   const [isGenerating, setIsGenerating] = useState(false);
   const [score, setScore] = useState(0);
   const [totalQuestions, setTotalQuestions] = useState(0);
+  const lastRecordedRef = useRef('');
 
   const filteredTopics = useMemo(() => {
     return topics.filter(topic => {
@@ -81,6 +83,17 @@ export default function PracticePage() {
     
     if (result.errorType === 'correct') {
       setScore((prev) => prev + 1);
+    }
+    const key = `${problem.topicId}:${problem.question}`;
+    if (lastRecordedRef.current !== key) {
+      lastRecordedRef.current = key;
+      recordAttempt({
+        qid: `math:${problem.topicId}`,
+        module: 'math',
+        correct: result.errorType === 'correct',
+        subject: 'math',
+        unit: topics.find((t) => t.id === problem.topicId)?.name || problem.topicId,
+      });
     }
   };
 

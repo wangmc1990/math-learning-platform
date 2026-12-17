@@ -20,7 +20,9 @@ import {
   readAutoRead,
   readFavorites,
   readWrong,
+  recordAttempt,
   removeWrong,
+  saveLastConfig,
   saveAutoNext,
   saveAutoRead,
   speakText,
@@ -150,6 +152,15 @@ export default function PracticeClient() {
       setIdx(0);
       setResults({});
       setFinished(false);
+      saveLastConfig({
+        subject: cfg.subject,
+        grade: cfg.grade,
+        term: cfg.term,
+        unit: cfg.unit,
+        type: cfg.type,
+        mode: cfg.mode,
+        count: cfg.count,
+      });
       setLoading(false);
       if (typeof window !== 'undefined') window.scrollTo({ top: 0 });
     } catch (e) {
@@ -214,6 +225,15 @@ export default function PracticeClient() {
     } else {
       addWrong(q);
     }
+    recordAttempt({
+      qid: q.id,
+      module: 'subject',
+      correct,
+      subject: q.subject,
+      grade: q.grade,
+      term: q.term,
+      unit: q.unit,
+    });
     setWrongCount(Object.keys(readWrong()).length);
   };
 

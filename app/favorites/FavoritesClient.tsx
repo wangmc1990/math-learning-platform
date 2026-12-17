@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { SUBJECT_META, Subject, subjectLabel, gradeLabel } from '@/lib/questions';
+import { useUser } from '@/lib/user';
 import {
   clearWrong,
   FavItem,
@@ -23,15 +24,20 @@ export default function FavoritesClient() {
   const [wrongs, setWrongs] = useState<WrongItem[]>([]);
   const [subjectFilter, setSubjectFilter] = useState<string>('all');
   const [loaded, setLoaded] = useState(false);
+  const { user, syncedAt } = useUser();
 
   useEffect(() => {
     const t = searchParams.get('tab');
     setTab(t === 'wrong' ? 'wrong' : 'fav');
-    setFavs(readFavorites());
-    setWrongs(Object.values(readWrong()).sort((a, b) => (a.lastAt < b.lastAt ? 1 : -1)));
     setLoaded(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // 账号书库同步完成后刷新列表（登录 / 退出 / 换设备）
+  useEffect(() => {
+    setFavs(readFavorites());
+    setWrongs(Object.values(readWrong()).sort((a, b) => (a.lastAt < b.lastAt ? 1 : -1)));
+  }, [syncedAt]);
 
   const filteredFavs = useMemo(
     () => favs.filter((f) => subjectFilter === 'all' || f.subject === subjectFilter),
@@ -71,8 +77,15 @@ export default function FavoritesClient() {
         </Link>
         <h1 className="text-xl sm:text-2xl font-bold text-gray-900 mt-1">收藏与错题</h1>
         <p className="text-gray-500 text-sm mt-1">
-          收藏和错题保存在这台设备的浏览器里，换设备不会同步。
+          {user
+            ? `已登录「${user.nickname}」：收藏和错题存在账号里，手机、平板、电脑自动同步。`
+            : '收藏和错题目前保存在这台设备上，登录账号后可跨设备同步。'}
         </p>
+        {!user && (
+          <Link href="/login?next=/favorites" className="inline-block mt-2 text-sm text-primary-600 hover:underline">
+            登录 / 注册 →
+          </Link>
+        )}
       </div>
 
       {/* Tabs */}
