@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { getTopicById, Topic } from '@/lib/topics';
 import { juniorDefaults } from '@/lib/junior-defs';
+import { primaryDefaults } from '@/lib/primary-defs';
 import { MathState, evaluateTopic } from '@/core/mathEngine';
 import { VisualizationEngine } from '@/components/VisualizationEngine';
 import { MathProblemPanel } from '@/components/MathProblemPanel';
@@ -37,6 +38,8 @@ export default function TopicPage({ params }: TopicPageProps) {
   const [state, setState] = useState<MathState>(() => {
     const jd = juniorDefaults(params.id);
     if (Object.keys(jd).length > 0) return jd;
+    const pd = primaryDefaults(params.id);
+    if (Object.keys(pd).length > 0) return pd;
     const initialState: MathState = {};
     topic.interaction.inputs.forEach((input) => {
       initialState[input] = 20;

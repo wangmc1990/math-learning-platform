@@ -406,8 +406,12 @@ export function redeemReward(
 
 /* ======================= 家长看板（family.json） ======================= */
 
-type FamilyParentRec = { children: string[]; rewards?: Reward[] };
-type FamilyFile = { parents: Record<string, FamilyParentRec> };
+type FamilyParentRec = { children: string[]; rewards?: Reward[]; createdAt?: string };
+type BindCodeRec = { childId: string; exp: number };
+type FamilyFile = { parents: Record<string, FamilyParentRec>; codes?: Record<string, BindCodeRec> };
+
+/** 绑定码有效期：10 分钟 */
+export const BIND_CODE_TTL_MS = 10 * 60 * 1000;
 
 function readFamily(): FamilyFile {
   const f = readJson<FamilyFile>('family.json', { parents: {} });
@@ -494,6 +498,74 @@ export function removeReward(parentId: string, rewardId: string): boolean {
   rec.rewards = next;
   writeFamily(f);
   return true;
+}
+
+/* ======================= 多家长：自助开通 + 绑定码 ======================= */
+
+/** 任何登录账号都可以自助开通「家长看板」（幂等） */
+export function activateParent(userId: string): boolean {
+  if (!userId) return false;
+  const f = readFamily();
+  const rec = (f.parents[userId] ||= { children: [] });
+  rec.children ||= [];
+  if (!rec.createdAt) rec.createdAt = nowIso();
+  writeFamily(f);
+  return true;
+}
+
+/** 孩子当前绑定的家长 userId（未绑定返回 null） */
+export function parentOfChild(childId: string): string | null {
+  const f = readFamily();
+  for (const [pid, rec] of Object.entries(f.parents)) {
+    if (Array.isArray(rec.children) && rec.children.includes(childId)) return pid;
+  }
+  return null;
+}
+
+/** 孩子端生成 6 位绑定码（10 分钟有效，一次性）；一个孩子只能绑定一个家长 */
+export function createBindCode(childId: string): { ok: true; code: string; expiresAt: number } | { ok: false; error: string } {
+  if (!childId) return { ok: false, error: '请先登录' };
+  if (parentOfChild(childId)) return { ok: false, error: '这个账号已经绑定了家长，如需更换请让家长先解绑' };
+  const f = readFamily();
+  const codes = (f.codes ||= {});
+  const now = Date.now();
+  for (const [k, v] of Object.entries(codes)) {
+    if (!v || v.exp <= now) delete codes[k];
+  }
+  let code = '';
+  for (let i = 0; i < 20; i++) {
+    code = String(Math.floor(100000 + Math.random() * 900000));
+    if (!codes[code]) break;
+    code = '';
+  }
+  if (!code) return { ok: false, error: '生成失败，请重试' };
+  const expiresAt = now + BIND_CODE_TTL_MS;
+  codes[code] = { childId, exp: expiresAt };
+  writeFamily(f);
+  return { ok: true, code, expiresAt };
+}
+
+/** 家长输入孩子给的 6 位绑定码 → 建立绑定关系 */
+export function bindByCode(parentId: string, codeRaw: string): { ok: true; childId: string } | { ok: false; error: string } {
+  const code = String(codeRaw || '').replace(/\D/g, '').slice(0, 6);
+  if (code.length !== 6) return { ok: false, error: '请输入 6 位数字绑定码' };
+  const f = readFamily();
+  const rec = f.codes?.[code];
+  if (!rec) return { ok: false, error: '绑定码不正确，请核对孩子页面上显示的 6 位数字' };
+  if (rec.exp <= Date.now()) {
+    delete f.codes![code];
+    writeFamily(f);
+    return { ok: false, error: '绑定码已过期，请让孩子重新生成' };
+  }
+  const r = bindChild(parentId, rec.childId);
+  if (!r.ok) return { ok: false, error: r.error };
+  // bindChild 重新读过文件，这里再读一次删掉用过的码
+  const f2 = readFamily();
+  if (f2.codes) {
+    delete f2.codes[code];
+    writeFamily(f2);
+  }
+  return { ok: true, childId: rec.childId };
 }
 
 export { readFamily as _readFamily };

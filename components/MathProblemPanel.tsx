@@ -6,6 +6,7 @@ import { MathState } from '@/core/mathEngine';
 import { smartFormatNumber } from '@/core/formatter';
 import { generateProblem, Problem } from '@/core/generator';
 import { juniorDefMap } from '@/lib/junior-defs';
+import { primaryDefMap } from '@/lib/primary-defs';
 
 interface MathProblemPanelProps {
   topic: Topic;
@@ -111,6 +112,8 @@ export function MathProblemPanel({ topic, state, calculatedState, onStateChange,
   const getQuestionText = () => {
     const jd = juniorDefMap[topic.id];
     if (jd) return jd.problem(state);
+    const pjd = primaryDefMap[topic.id];
+    if (pjd) return pjd.problem(state);
     const template = problemTemplates[topic.id];
     if (template) {
       const view: Problem = {
@@ -130,7 +133,7 @@ export function MathProblemPanel({ topic, state, calculatedState, onStateChange,
   };
 
   // 答案同样从 calculatedState 实时取，和模型、解析保持同源
-  const jdAns = juniorDefMap[topic.id];
+  const jdAns = juniorDefMap[topic.id] ?? primaryDefMap[topic.id];
   const answerEntries: [string, number][] = jdAns
     ? jdAns.answerKeys
         .filter((key) => typeof calculatedState[key] === 'number' && Number.isFinite(calculatedState[key]))

@@ -81,6 +81,9 @@ export default function ProfilePage() {
   const { user, loading, logout } = useUser();
   const [data, setData] = useState<Overview | null>(null);
   const [fetchError, setFetchError] = useState(false);
+  const [bindCode, setBindCode] = useState<{ code: string; expiresAt: number } | null>(null);
+  const [bindErr, setBindErr] = useState('');
+  const [bindBusy, setBindBusy] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -225,6 +228,50 @@ export default function ProfilePage() {
           </div>
           <span className="flex-shrink-0 text-sm font-medium text-amber-700">打开 →</span>
         </Link>
+      ) : null}
+
+      {!user.isParent ? (
+        <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-4 flex flex-col sm:flex-row sm:items-center gap-3">
+          <div className="min-w-0 flex-1">
+            <div className="text-sm font-semibold text-gray-900">家长绑定</div>
+            <div className="text-xs text-gray-500 mt-0.5 leading-relaxed">
+              {bindCode
+                ? '把这 6 位数字给家长，在「家长看板 → 绑定孩子」里输入即可（10 分钟内有效）。'
+                : '让家长开通家长看板后，在这里生成 6 位绑定码给家长。'}
+            </div>
+            {bindCode ? (
+              <div className="mt-2 flex items-center gap-3">
+                <span className="text-2xl font-bold tracking-[0.3em] text-primary-700">{bindCode.code}</span>
+                <span className="text-xs text-gray-400">{Math.max(0, Math.ceil((bindCode.expiresAt - Date.now()) / 60000))} 分钟内有效</span>
+              </div>
+            ) : null}
+            {bindErr ? <div className="mt-1 text-xs text-red-600">{bindErr}</div> : null}
+          </div>
+          <button
+            type="button"
+            disabled={bindBusy}
+            onClick={async () => {
+              setBindBusy(true);
+              setBindErr('');
+              try {
+                const res = await fetch('/api/family/code', { method: 'POST', credentials: 'same-origin' });
+                const d = (await res.json().catch(() => ({}))) as { code?: string; expiresAt?: number; message?: string };
+                if (!res.ok || !d.code) {
+                  setBindErr(d.message || '生成失败，请稍后再试');
+                  return;
+                }
+                setBindCode({ code: d.code, expiresAt: d.expiresAt || Date.now() + 600000 });
+              } catch {
+                setBindErr('网络异常，请重试');
+              } finally {
+                setBindBusy(false);
+              }
+            }}
+            className="flex-shrink-0 min-h-[44px] px-4 rounded-lg bg-primary-50 text-primary-700 text-sm font-semibold hover:bg-primary-100 disabled:opacity-60"
+          >
+            {bindBusy ? '生成中…' : bindCode ? '重新生成' : '生成家长绑定码'}
+          </button>
+        </div>
       ) : null}
 
       {/* 每日打卡 · 星星 */}

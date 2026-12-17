@@ -7,6 +7,7 @@ import { smartFormatNumber, formatSpeed, formatTime, formatDistance } from '@/co
 import { Problem } from '@/core/generator';
 import { storyboardRegistry } from '@/components/anim/registry';
 import { juniorDefMap, juniorVars } from '@/lib/junior-defs';
+import { primaryVars } from '@/lib/primary-defs';
 import { StoryboardStage } from '@/components/anim/StoryboardStage';
 
 
@@ -234,7 +235,7 @@ const InteractiveControls = ({
   const [activeSlider, setActiveSlider] = useState<string | null>(null);
   const [draft, setDraft] = useState<{ name: string; text: string } | null>(null);
   const rafRef = useRef<number | null>(null);
-  const jvars = juniorVars(topic.id);
+  const jvars = juniorVars(topic.id).length ? juniorVars(topic.id) : primaryVars(topic.id);
   const jv = (n: string) => jvars.find((x) => x.key === n);
   const labelFor = (varName: string) => jv(varName)?.label ?? getLabel(varName);
   const minFor = (varName: string) => jv(varName)?.min ?? 1;

@@ -29,6 +29,7 @@ export type Topic = {
 
 // 初中母题（北师大版六三制，97 个）来自 lib/junior-defs.ts
 import { juniorDefs } from './junior-defs';
+import { primaryDefs } from './primary-defs';
 
 const juniorTopics: Topic[] = juniorDefs.map((d) => ({
   id: d.id,
@@ -45,6 +46,20 @@ const juniorTopics: Topic[] = juniorDefs.map((d) => ({
   category: d.category,
 }));
 
+// 小学三~六年级新增母题（P0 16 + P1 15 + P2 8，共 39 个）来自 lib/primary-defs.ts
+const primaryTopics: Topic[] = primaryDefs.map((d) => ({
+  id: d.id,
+  name: d.name,
+  description: d.desc,
+  icon: d.icon,
+  grade: [d.grade],
+  model: { variables: d.vars.map((v) => v.key), equations: d.equations },
+  visualization: { type: 'bar' as const },
+  interaction: { inputs: d.vars.map((v) => v.key) },
+  aiEnabled: false,
+  category: d.category,
+}));
+
 export const topics: Topic[] = [
   {
     id: 'sum-difference',
@@ -52,6 +67,7 @@ export const topics: Topic[] = [
     description: '已知两个数的和与差，求这两个数分别是多少',
     icon: '📊',
     grade: [3, 4],
+    category: '典型应用题',
     
     model: {
       variables: ['A', 'B', 'S', 'D'],
@@ -74,6 +90,7 @@ export const topics: Topic[] = [
     description: '已知两个数的和与倍数关系，求这两个数',
     icon: '🔢',
     grade: [3, 4],
+    category: '典型应用题',
     
     model: {
       variables: ['small', 'large', 'sum', 'multiple'],
@@ -96,6 +113,7 @@ export const topics: Topic[] = [
     description: '已知两个数的差与倍数关系，求这两个数',
     icon: '📈',
     grade: [3, 4],
+    category: '典型应用题',
     
     model: {
       variables: ['small', 'large', 'diff', 'multiple'],
@@ -118,6 +136,7 @@ export const topics: Topic[] = [
     description: '理解乘法的意义，掌握倍数关系的计算方法',
     icon: '✖️',
     grade: [3],
+    category: '数与代数',
     
     model: {
       variables: ['A', 'B', 'product', 'quotient'],
@@ -140,6 +159,7 @@ export const topics: Topic[] = [
     description: '学习路程、速度、时间之间的关系',
     icon: '🚗',
     grade: [4, 5],
+    category: '行程问题',
     
     model: {
       variables: ['speed', 'time', 'distance', 'avgSpeed'],
@@ -161,7 +181,8 @@ export const topics: Topic[] = [
     name: '相遇问题',
     description: '两个物体相向而行，求相遇时间或路程',
     icon: '🤝',
-    grade: [5, 6],
+    grade: [4, 6],
+    category: '行程问题',
     
     model: {
       variables: ['speedA', 'speedB', 'distance', 'time'],
@@ -183,7 +204,8 @@ export const topics: Topic[] = [
     name: '追及问题',
     description: '两个物体同向而行，求追及时间',
     icon: '🏃',
-    grade: [5, 6],
+    grade: [4, 6],
+    category: '行程问题',
     
     model: {
       variables: ['fastSpeed', 'slowSpeed', 'distance', 'time'],
@@ -206,6 +228,7 @@ export const topics: Topic[] = [
     description: '掌握长方形和正方形的面积与周长计算',
     icon: '📐',
     grade: [3, 4],
+    category: '图形与几何',
     
     model: {
       variables: ['length', 'width', 'area', 'perimeter'],
@@ -228,6 +251,7 @@ export const topics: Topic[] = [
     description: '掌握三角形的面积计算公式',
     icon: '🔺',
     grade: [5],
+    category: '图形与几何',
     
     model: {
       variables: ['base', 'height', 'area'],
@@ -250,6 +274,7 @@ export const topics: Topic[] = [
     description: '掌握梯形的面积计算公式',
     icon: '⬜',
     grade: [5],
+    category: '图形与几何',
     
     model: {
       variables: ['topBase', 'bottomBase', 'height', 'area'],
@@ -271,7 +296,8 @@ export const topics: Topic[] = [
     name: '长方体体积',
     description: '掌握长方体和正方体的体积计算',
     icon: '📦',
-    grade: [5, 6],
+    grade: [5],
+    category: '图形与几何',
     
     model: {
       variables: ['length', 'width', 'height', 'volume', 'surface'],
@@ -293,7 +319,8 @@ export const topics: Topic[] = [
     name: '平均数问题',
     description: '掌握平均数的计算方法和应用',
     icon: '⚖️',
-    grade: [4, 5],
+    grade: [4],
+    category: '典型应用题',
     
     model: {
       variables: ['sum', 'count', 'average'],
@@ -316,6 +343,7 @@ export const topics: Topic[] = [
     description: '先求出单一量，再求总量或数量',
     icon: '🎯',
     grade: [4],
+    category: '数与代数',
     
     model: {
       variables: ['total', 'count', 'unit', 'newCount', 'newTotal'],
@@ -338,6 +366,7 @@ export const topics: Topic[] = [
     description: '先求出总量，再根据新条件求解',
     icon: '📊',
     grade: [4],
+    category: '数与代数',
     
     model: {
       variables: ['unit', 'count', 'total', 'newUnit', 'newCount'],
@@ -360,6 +389,7 @@ export const topics: Topic[] = [
     description: '经典的假设法应用题',
     icon: '🐔',
     grade: [4, 5],
+    category: '典型应用题',
     
     model: {
       variables: ['heads', 'legs', 'chicken', 'rabbit'],
@@ -382,6 +412,7 @@ export const topics: Topic[] = [
     description: '年龄差不变的应用题',
     icon: '👨👦',
     grade: [4, 5],
+    category: '典型应用题',
     
     model: {
       variables: ['fatherAge', 'childAge', 'diff', 'yearsLater', 'futureFatherAge', 'futureChildAge'],
@@ -403,7 +434,8 @@ export const topics: Topic[] = [
     name: '植树问题',
     description: '直线和封闭图形的植树规律',
     icon: '🌳',
-    grade: [4, 5],
+    grade: [5],
+    category: '典型应用题',
     
     model: {
       variables: ['length', 'interval', 'gapCount', 'treesBoth', 'treesOne', 'treesClosed'],
@@ -426,6 +458,7 @@ export const topics: Topic[] = [
     description: '掌握分数的加减乘除运算',
     icon: '🔤',
     grade: [5, 6],
+    category: '数与代数',
     
     model: {
       variables: ['numeratorA', 'denominatorA', 'numeratorB', 'denominatorB', 'sumNumerator', 'sumDenominator', 'productNumerator', 'productDenominator'],
@@ -448,6 +481,7 @@ export const topics: Topic[] = [
     description: '掌握百分数的计算和应用',
     icon: '💯',
     grade: [6],
+    category: '数与代数',
     
     model: {
       variables: ['part', 'whole', 'percent'],
@@ -470,6 +504,7 @@ export const topics: Topic[] = [
     description: '理解比例的意义和基本性质',
     icon: '⚖️',
     grade: [6],
+    category: '数与代数',
     
     model: {
       variables: ['a', 'b', 'c', 'd'],
@@ -492,6 +527,7 @@ export const topics: Topic[] = [
     description: '掌握有余数除法的性质',
     icon: '📝',
     grade: [3, 4],
+    category: '数与代数',
     
     model: {
       variables: ['dividend', 'divisor', 'quotient', 'remainder'],
@@ -514,6 +550,7 @@ export const topics: Topic[] = [
     description: '掌握正方形的面积与周长计算',
     icon: '⬜',
     grade: [3, 4],
+    category: '图形与几何',
     
     model: {
       variables: ['side', 'area', 'perimeter'],
@@ -536,6 +573,7 @@ export const topics: Topic[] = [
     description: '掌握平行四边形的面积计算',
     icon: '▱',
     grade: [5],
+    category: '图形与几何',
     
     model: {
       variables: ['base', 'height', 'area'],
@@ -558,6 +596,7 @@ export const topics: Topic[] = [
     description: '掌握圆的面积和周长计算',
     icon: '⭕',
     grade: [6],
+    category: '图形与几何',
     
     model: {
       variables: ['radius', 'diameter', 'area', 'circumference'],
@@ -579,7 +618,8 @@ export const topics: Topic[] = [
     name: '正方体体积',
     description: '掌握正方体的体积和表面积计算',
     icon: '🎲',
-    grade: [5, 6],
+    grade: [5],
+    category: '图形与几何',
     
     model: {
       variables: ['side', 'volume', 'surface'],
@@ -602,6 +642,7 @@ export const topics: Topic[] = [
     description: '掌握组合图形的面积计算方法',
     icon: '🔷',
     grade: [5, 6],
+    category: '图形与几何',
     
     model: {
       variables: ['length', 'width', 'squareSide', 'area'],
@@ -624,6 +665,7 @@ export const topics: Topic[] = [
     description: '掌握圆柱体的体积和表面积计算',
     icon: '🥫',
     grade: [6],
+    category: '图形与几何',
     
     model: {
       variables: ['radius', 'height', 'volume', 'surface'],
@@ -646,6 +688,7 @@ export const topics: Topic[] = [
     description: '已知两次分配的盈亏情况，求分配人数和物品数量',
     icon: '💰',
     grade: [4, 5],
+    category: '典型应用题',
     
     model: {
       variables: ['people', 'item', 'profit', 'loss', 'unit'],
@@ -668,6 +711,7 @@ export const topics: Topic[] = [
     description: '从结果反向推算原来的数量',
     icon: '🔄',
     grade: [4, 5],
+    category: '典型应用题',
     
     model: {
       variables: ['original', 'result', 'add', 'subtract', 'multiply', 'divide'],
@@ -690,6 +734,7 @@ export const topics: Topic[] = [
     description: '已知总数量和份数，求每份数量或份数',
     icon: '📦',
     grade: [3, 4],
+    category: '数与代数',
     
     model: {
       variables: ['total', 'share', 'count'],
@@ -711,7 +756,8 @@ export const topics: Topic[] = [
     name: '容斥原理',
     description: '计算两个或多个集合的并集元素个数',
     icon: '🔢',
-    grade: [5, 6],
+    grade: [3, 5],
+    category: '典型应用题',
     
     model: {
       variables: ['setA', 'setB', 'both', 'total'],
@@ -733,7 +779,8 @@ export const topics: Topic[] = [
     name: '抽屉原理',
     description: '理解抽屉原理的基本概念和应用',
     icon: '🗄️',
-    grade: [5, 6],
+    grade: [6],
+    category: '典型应用题',
     
     model: {
       variables: ['objects', 'drawers', 'minimum'],
@@ -756,6 +803,7 @@ export const topics: Topic[] = [
     description: '掌握顺流和逆流航行的速度计算',
     icon: '⛵',
     grade: [5, 6],
+    category: '行程问题',
     
     model: {
       variables: ['boatSpeed', 'streamSpeed', 'downTime', 'upTime', 'distance'],
@@ -778,6 +826,7 @@ export const topics: Topic[] = [
     description: '掌握火车完全过桥和完全在桥上的时间计算',
     icon: '🚂',
     grade: [5, 6],
+    category: '行程问题',
     
     model: {
       variables: ['speed', 'trainLength', 'bridgeLength', 'totalDistance', 'crossTime', 'onBridgeTime'],
@@ -799,7 +848,8 @@ export const topics: Topic[] = [
     name: '钟表问题',
     description: '掌握钟表上时针和分针的夹角计算',
     icon: '⏰',
-    grade: [5, 6],
+    grade: [4, 6],
+    category: '计数与趣味',
     
     model: {
       variables: ['hour', 'minute', 'angle'],
@@ -822,6 +872,7 @@ export const topics: Topic[] = [
     description: '掌握方阵的人数和层数计算',
     icon: '🧱',
     grade: [4, 5],
+    category: '计数与趣味',
     
     model: {
       variables: ['side', 'total', 'layer', 'layerCount'],
@@ -844,6 +895,7 @@ export const topics: Topic[] = [
     description: '掌握工作效率、工作时间和工作量的关系',
     icon: '👷',
     grade: [6],
+    category: '典型应用题',
     
     model: {
       variables: ['workA', 'workB', 'timeA', 'timeB', 'togetherTime'],
@@ -864,6 +916,8 @@ export const topics: Topic[] = [
 
 // 追加初中 97 个母题
 topics.push(...juniorTopics);
+// 追加上面新增的 39 个小学母题
+topics.push(...primaryTopics);
 
 export function getTopicById(id: string): Topic | undefined {
   return topics.find((topic) => topic.id === id);

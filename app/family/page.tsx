@@ -32,12 +32,14 @@ function subjectName(s: string): string {
 }
 
 export default function FamilyPage() {
-  const { user, loading } = useUser();
+  const { user, loading, refresh } = useUser();
   const [data, setData] = useState<Overview | null>(null);
   const [status, setStatus] = useState<'idle' | 'unauth' | 'forbidden' | 'error' | 'ok'>('idle');
   const [errMsg, setErrMsg] = useState('');
   const [busy, setBusy] = useState('');
-  const [bindName, setBindName] = useState('');
+  const [bindCode, setBindCode] = useState('');
+  const [activating, setActivating] = useState(false);
+  const [activateErr, setActivateErr] = useState('');
   const [newRewardLabel, setNewRewardLabel] = useState('');
   const [newRewardStars, setNewRewardStars] = useState('');
   const [newRewardNote, setNewRewardNote] = useState('');
@@ -131,7 +133,30 @@ export default function FamilyPage() {
           <p className="mt-2 text-sm text-gray-500">
             这个页面只有家长账号可以打开。孩子账号只能看到自己的学习记录。
           </p>
-          <Link href="/" className="mt-5 inline-flex min-h-[44px] items-center justify-center px-5 rounded-lg bg-primary-50 text-primary-700 font-medium">
+          <button
+            type="button"
+            disabled={activating}
+            onClick={async () => {
+              setActivating(true);
+              setActivateErr('');
+              try {
+                const res = await fetch('/api/family/activate', { method: 'POST', credentials: 'same-origin' });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                await refresh();
+                await load();
+              } catch {
+                setActivateErr('开通失败，请稍后再试');
+              } finally {
+                setActivating(false);
+              }
+            }}
+            className="mt-5 inline-flex min-h-[48px] w-full items-center justify-center rounded-lg bg-amber-500 text-white font-semibold hover:bg-amber-600 disabled:opacity-60"
+          >
+            {activating ? '开通中…' : '我是家长，开通家长看板'}
+          </button>
+          {activateErr ? <p className="mt-2 text-sm text-red-600">{activateErr}</p> : null}
+          <p className="mt-2 text-xs text-gray-400">开通后即可用「孩子给的 6 位绑定码」绑定孩子</p>
+          <Link href="/" className="mt-4 inline-flex min-h-[44px] items-center justify-center px-5 rounded-lg bg-primary-50 text-primary-700 font-medium">
             回首页
           </Link>
         </div>
@@ -175,25 +200,29 @@ export default function FamilyPage() {
       {/* 绑定孩子 */}
       <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-4 sm:p-5">
         <h2 className="text-sm font-semibold text-gray-900">绑定孩子账号</h2>
-        <p className="text-xs text-gray-500 mt-1">输入孩子注册时的用户名（如 jingen），绑定后就能在这里看到他的数据。</p>
+        <p className="text-xs text-gray-500 mt-1 leading-relaxed">
+          让孩子登录后在「我的」页点「生成家长绑定码」，把屏幕上 6 位数字填在这里（10 分钟内有效，只能用一次）。
+        </p>
         <div className="mt-3 flex flex-col sm:flex-row gap-2">
           <input
-            value={bindName}
-            onChange={(e) => setBindName(e.target.value)}
-            placeholder="孩子的用户名"
-            aria-label="孩子的用户名"
-            className="flex-1 min-h-[44px] px-3 rounded-lg border border-gray-200 bg-gray-50 focus:outline-none focus:ring-2 focus:ring-primary-500 text-gray-900"
+            value={bindCode}
+            onChange={(e) => setBindCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+            inputMode="numeric"
+            placeholder="孩子的 6 位绑定码"
+            aria-label="孩子的 6 位绑定码"
+            maxLength={6}
+            className="flex-1 min-h-[44px] px-3 rounded-lg border border-gray-200 bg-gray-50 focus:outline-none focus:ring-2 focus:ring-primary-500 text-gray-900 tracking-widest"
           />
           <button
             type="button"
-            disabled={busy === 'bind' || !bindName.trim()}
+            disabled={busy === 'bindCode' || bindCode.length !== 6}
             onClick={async () => {
-              const ok = await act({ action: 'bind', username: bindName.trim() });
-              if (ok) setBindName('');
+              const ok = await act({ action: 'bindCode', code: bindCode });
+              if (ok) setBindCode('');
             }}
             className="min-h-[44px] px-5 rounded-lg bg-primary-600 text-white text-sm font-semibold disabled:opacity-50 hover:bg-primary-700"
           >
-            {busy === 'bind' ? '绑定中…' : '绑定'}
+            {busy === 'bindCode' ? '绑定中…' : '绑定'}
           </button>
         </div>
       </div>

@@ -153,7 +153,7 @@ const polygonAngles = jSpec({
 
 // ── 正方形与中点四边形 ──────────────────────────────────────
 const squareSpec = jSpec({
-  id: 'square', title: '正方形与中点四边形', icon: '◼️',
+  id: 'square-midpoint', title: '正方形与中点四边形', icon: '◼️',
   subtitle: '矩形各边中点连成菱形：边长 = 对角线的一半',
   scenes: (d) => [
     { id: 'sq-1', caption: `矩形 ABCD：AB = ${fmt(d.w)}，AD = ${fmt(d.h)}。`, durationMs: 2400 },

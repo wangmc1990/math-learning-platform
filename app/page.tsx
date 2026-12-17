@@ -4,6 +4,7 @@ import { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { topics, Topic } from '@/lib/topics';
 import { BOOKS, JUNIOR_CATEGORIES } from '@/lib/junior-defs';
+import { PRIMARY_CATEGORIES } from '@/lib/primary-defs';
 import ContinueCard from '@/components/ContinueCard';
 import KaiqiaoStrip from '@/components/KaiqiaoProgress';
 import HomeIntro from '@/components/HomeIntro';
@@ -33,6 +34,7 @@ const categoryOptions = [
   { value: 'chicken-rabbit', label: '鸡兔同笼' },
   { value: 'tree-planting', label: '植树问题' },
   { value: 'fraction', label: '分数百分数' },
+  ...PRIMARY_CATEGORIES.map((c) => ({ value: 'pcat:' + c, label: '小学 · ' + c })),
   ...JUNIOR_CATEGORIES.map((c) => ({ value: 'cat:' + c, label: '初中 · ' + c })),
 ];
 
@@ -122,8 +124,11 @@ export default function HomePage() {
         return false;
       }
       
-      if (selectedCategory.startsWith('cat:')) {
-        if (topic.category !== selectedCategory.slice(4)) return false;
+      if (selectedCategory.startsWith('pcat:')) {
+        // 小学领域：只匹配小学母题（初中母题带 book 字段）
+        if (topic.book || topic.category !== selectedCategory.slice(5)) return false;
+      } else if (selectedCategory.startsWith('cat:')) {
+        if (!topic.book || topic.category !== selectedCategory.slice(4)) return false;
       } else {
         const categoryIds = categoryGroups[selectedCategory] || [];
         if (selectedCategory !== 'all' && !categoryIds.includes(topic.id)) {

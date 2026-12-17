@@ -146,7 +146,7 @@ export const extraDefs: JuniorDef[] = [
     gen: () => { const n = ri(3, 12); return { variables: { n }, answer: { sum: (n - 2) * 180, diag: (n * (n - 3)) / 2 }, question: `一个 ${n} 边形的内角和是多少度？它一共有多少条对角线？` }; },
   },
   {
-    id: 'square', name: '正方形与中点四边形', icon: '◼️', grade: 9, book: '9a', chapter: '第一章 特殊平行四边形', category: '图形与几何',
+    id: 'square-midpoint', name: '正方形与中点四边形', icon: '◼️', grade: 9, book: '9a', chapter: '第一章 特殊平行四边形', category: '图形与几何',
     desc: '矩形各边中点连成的四边形是菱形：边长 = 对角线的一半；对角线相等 → 菱形，对角线垂直 → 矩形',
     vars: [V('w', '矩形长 AB', 4, 12, 8), V('h', '矩形宽 AD', 2, 8, 5)],
     equations: ['矩形对角线 AC = BD = √(w² + h²)', '顺次连接各边中点：EF = ½AC，FG = ½BD …', '对角线相等的四边形，其中点四边形是菱形'],

@@ -47,6 +47,9 @@ import { p8Specs } from './junior/p8-extra2';
 import { p9Specs } from './junior/p9-extra3';
 import { p10Specs } from './junior/p10-extra4';
 import { p11Specs } from './junior/p11-extra5';
+import { pr0Specs } from './primary/p0';
+import { pr1Specs } from './primary/p1';
+import { pr2Specs } from './primary/p2';
 
 /**
  * 分步演示（Storyboard）注册表：topic.id → spec。
@@ -104,6 +107,9 @@ export const storyboardRegistry: Record<string, StoryboardSpec> = {
   ...p9Specs,
   ...p10Specs,
   ...p11Specs,
+  ...pr0Specs,
+  ...pr1Specs,
+  ...pr2Specs,
 };
 
 /** 已迁移的母题 id（用于测试与验收） */

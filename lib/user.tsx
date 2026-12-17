@@ -30,7 +30,7 @@ type UserCtx = {
   /** 把一个母题记为已开窍（分步演示走到最后一步时调用） */
   markKaiqiao: (topicId: string) => void;
   login: (username: string, password: string) => Promise<AuthResult>;
-  register: (username: string, password: string, nickname: string) => Promise<AuthResult>;
+  register: (username: string, password: string, nickname: string, role?: 'student' | 'parent') => Promise<AuthResult>;
   logout: () => Promise<void>;
   refresh: () => Promise<void>;
 };
@@ -203,11 +203,11 @@ export function UserProvider({ children }: { children: ReactNode }) {
   );
 
   const register = useCallback(
-    async (username: string, password: string, nickname: string): Promise<AuthResult> => {
+    async (username: string, password: string, nickname: string, role?: 'student' | 'parent'): Promise<AuthResult> => {
       const r = await fetchJson('/api/auth/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, password, nickname }),
+        body: JSON.stringify({ username, password, nickname, role: role || 'student' }),
       });
       if (!r.ok || !r.data.user) {
         return { ok: false, message: String(r.data.message || '注册失败，请稍后再试') };

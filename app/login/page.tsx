@@ -14,6 +14,7 @@ function LoginInner() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [nickname, setNickname] = useState('');
+  const [role, setRole] = useState<'student' | 'parent'>('student');
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -22,7 +23,7 @@ function LoginInner() {
     if (busy) return;
     setErr(null);
     setBusy(true);
-    const r = mode === 'login' ? await login(username.trim(), password) : await register(username.trim(), password, nickname.trim());
+    const r = mode === 'login' ? await login(username.trim(), password) : await register(username.trim(), password, nickname.trim(), role);
     setBusy(false);
     if (!r.ok) {
       setErr(r.message || '操作失败，请稍后再试');
@@ -131,6 +132,39 @@ function LoginInner() {
               className="w-full min-h-[48px] rounded-lg border border-gray-200 px-3 text-base focus:outline-none focus:ring-2 focus:ring-primary-400"
             />
           </div>
+
+          {mode === 'register' && (
+            <div>
+              <div className="block text-sm font-medium text-gray-700 mb-1.5">注册身份</div>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setRole('student')}
+                  aria-pressed={role === 'student'}
+                  className={`min-h-[44px] rounded-lg border text-sm font-medium transition-colors ${
+                    role === 'student' ? 'border-primary-500 bg-primary-50 text-primary-700' : 'border-gray-200 bg-gray-50 text-gray-600 hover:bg-gray-100'
+                  }`}
+                >
+                  学生（做题学习）
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setRole('parent')}
+                  aria-pressed={role === 'parent'}
+                  className={`min-h-[44px] rounded-lg border text-sm font-medium transition-colors ${
+                    role === 'parent' ? 'border-primary-500 bg-primary-50 text-primary-700' : 'border-gray-200 bg-gray-50 text-gray-600 hover:bg-gray-100'
+                  }`}
+                >
+                  家长（看孩子数据）
+                </button>
+              </div>
+              <p className="text-xs text-gray-400 mt-1.5">
+                {role === 'parent'
+                  ? '注册后自动开通「家长看板」，用孩子给的 6 位绑定码绑定孩子。'
+                  : '学生账号无法打开家长看板；可在「我的」页生成绑定码让家长绑定你。'}
+              </p>
+            </div>
+          )}
 
           {mode === 'register' && (
             <div>

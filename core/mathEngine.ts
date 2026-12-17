@@ -1,4 +1,5 @@
 import { juniorDerive, juniorDefMap } from '@/lib/junior-defs';
+import { primaryDerive, primaryDefMap } from '@/lib/primary-defs';
 export interface MathState {
   [key: string]: number;
 }
@@ -552,6 +553,9 @@ export function evaluateTopic(topicId: string, state: MathState): MathResult {
     const jd = juniorDerive(topicId, state);
     if (juniorDefMap[topicId]) {
       return { state: { ...state, ...jd }, equations: [] };
+    }
+    if (primaryDefMap[topicId]) {
+      return { state: { ...state, ...primaryDerive(topicId, state) }, equations: [] };
     }
     throw new Error(`Unknown topic: ${topicId}`);
   }

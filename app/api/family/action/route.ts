@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import {
   addReward,
+  bindByCode,
   bindChild,
   childrenOf,
   isParentUser,
@@ -45,6 +46,12 @@ export async function POST(req: NextRequest) {
       const r = bindChild(user.id, target.id);
       if (!r.ok) return jsonError(400, 'bad_request', r.error);
       return NextResponse.json({ ok: true, childId: target.id });
+    }
+
+    if (action === 'bindCode') {
+      const r = bindByCode(user.id, String(body.code || ''));
+      if (!r.ok) return jsonError(400, 'bad_request', r.error);
+      return NextResponse.json({ ok: true, childId: r.childId });
     }
 
     if (action === 'unbind') {

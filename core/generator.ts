@@ -1,4 +1,5 @@
 import { juniorDefMap } from '@/lib/junior-defs';
+import { primaryDefMap } from '@/lib/primary-defs';
 import { topics } from '@/lib/topics';
 import { MathState, precise } from './mathEngine';
 import { smartFormatNumber } from './formatter';
@@ -45,6 +46,23 @@ export function generateProblem(topicId: string): Problem {
     const ans: MathState = {};
     const der = jdef.derive(vars);
     jdef.answerKeys.forEach((k) => { if (typeof der[k] === 'number') ans[k] = der[k]; });
+    return {
+      id: `problem-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+      topicId,
+      question: g.question,
+      variables: vars,
+      answer: ans,
+      difficulty: 'easy',
+    };
+  }
+
+  const pdef = primaryDefMap[topicId];
+  if (pdef) {
+    const g = pdef.gen();
+    const vars = { ...g.variables };
+    const ans: MathState = {};
+    const der = pdef.derive(vars);
+    pdef.answerKeys.forEach((k) => { if (typeof der[k] === 'number' && Number.isFinite(der[k])) ans[k] = der[k]; });
     return {
       id: `problem-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
       topicId,
@@ -539,6 +557,20 @@ export function explainStep(state: MathState, topicId: string): Explanation {
     jd.equations.forEach((e) => steps.push(e));
     const ansText = jd.answerKeys.map((k) => `${jd.answerLabels[k] || k} ${smartFormatNumber(der[k])}`).join('，');
     summary = `${jd.name}：${ansText}。`;
+    return { steps, summary };
+  }
+
+  const pjd = primaryDefMap[topicId];
+  if (pjd) {
+    const der = { ...state, ...pjd.derive(state) };
+    steps.push(pjd.problem(state));
+    pjd.answerKeys.forEach((k) => {
+      const v = der[k];
+      if (typeof v === 'number' && Number.isFinite(v)) steps.push(`${pjd.answerLabels[k] || k} = ${smartFormatNumber(v)}`);
+    });
+    pjd.equations.forEach((e) => steps.push(e));
+    const ansText = pjd.answerKeys.map((k) => `${pjd.answerLabels[k] || k} ${smartFormatNumber(der[k])}`).join('，');
+    summary = `${pjd.name}：${ansText}。`;
     return { steps, summary };
   }
 
