@@ -65,16 +65,18 @@ export default function TopicPage({ params }: TopicPageProps) {
     switch (topic.id) {
       case 'sum-difference':
         calculated.A = ((state.S ?? 100) + (state.D ?? 20)) / 2;
-        calculated.B = ((state.S ?? 100) - (state.D ?? 20)) / 2;
+        calculated.B = Math.max(0, ((state.S ?? 100) - (state.D ?? 20)) / 2);
         break;
       case 'sum-multiple':
         calculated.small = (state.sum ?? 120) / ((state.multiple ?? 2) + 1);
         calculated.large = calculated.small * (state.multiple ?? 2);
         break;
-      case 'difference-multiple':
-        calculated.small = (state.diff ?? 30) / ((state.multiple ?? 3) - 1);
-        calculated.large = calculated.small * (state.multiple ?? 3);
+      case 'difference-multiple': {
+        const dmK = state.multiple ?? 3;
+        calculated.small = dmK > 1 ? (state.diff ?? 30) / (dmK - 1) : 0;
+        calculated.large = calculated.small * dmK;
         break;
+      }
       case 'multiplication':
         calculated.product = (state.A ?? 10) * (state.B ?? 5);
         calculated.quotient = state.B !== 0 ? (state.A ?? 10) / (state.B ?? 5) : 0;
@@ -86,16 +88,21 @@ export default function TopicPage({ params }: TopicPageProps) {
       case 'meeting':
         calculated.time = (state.distance ?? 100) / ((state.speedA ?? 30) + (state.speedB ?? 20));
         break;
-      case 'chase':
+      case 'chase': {
         const speedDiff = (state.fastSpeed ?? 60) - (state.slowSpeed ?? 40);
-        calculated.time = speedDiff !== 0 ? (state.distance ?? 20) / speedDiff : 0;
+        calculated.time = speedDiff > 0 ? (state.distance ?? 20) / speedDiff : 0;
         break;
+      }
       case 'area':
         calculated.area = (state.length ?? 10) * (state.width ?? 5);
         calculated.perimeter = 2 * ((state.length ?? 10) + (state.width ?? 5));
         break;
       case 'triangle-area':
         calculated.area = ((state.base ?? 10) * (state.height ?? 5)) / 2;
+        break;
+      case 'square':
+        calculated.area = (state.side ?? 5) * (state.side ?? 5);
+        calculated.perimeter = 4 * (state.side ?? 5);
         break;
       case 'parallelogram':
         calculated.area = (state.base ?? 12) * (state.height ?? 6);
@@ -118,10 +125,13 @@ export default function TopicPage({ params }: TopicPageProps) {
         calculated.total = (state.unit ?? 20) * (state.count ?? 5);
         calculated.newCount = state.newUnit !== 0 ? calculated.total / (state.newUnit ?? 25) : 0;
         break;
-      case 'chicken-rabbit':
-        calculated.rabbit = ((state.legs ?? 100) - 2 * (state.heads ?? 30)) / 2;
-        calculated.chicken = (state.heads ?? 30) - calculated.rabbit;
+      case 'chicken-rabbit': {
+        const heads = state.heads ?? 30;
+        const rawRabbit = ((state.legs ?? 100) - 2 * heads) / 2;
+        calculated.rabbit = Math.min(heads, Math.max(0, rawRabbit));
+        calculated.chicken = heads - calculated.rabbit;
         break;
+      }
       case 'age':
         calculated.diff = (state.fatherAge ?? 35) - (state.childAge ?? 5);
         calculated.futureFatherAge = (state.fatherAge ?? 35) + (state.yearsLater ?? 10);
@@ -197,7 +207,7 @@ export default function TopicPage({ params }: TopicPageProps) {
           <div className="grid grid-cols-1 lg:grid-cols-10 gap-5">
             <div className="lg:col-span-3">
               <div className="sticky top-24">
-                <MathProblemPanel topic={topic} state={state} onStateChange={handleStateChange} onProblemChange={handleProblemChange} />
+                <MathProblemPanel topic={topic} state={state} calculatedState={calculatedState} onStateChange={handleStateChange} onProblemChange={handleProblemChange} />
               </div>
             </div>
 

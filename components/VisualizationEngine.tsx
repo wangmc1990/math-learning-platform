@@ -6,20 +6,14 @@ import { Topic } from '@/lib/topics';
 import { MathState } from '@/core/mathEngine';
 import { smartFormatNumber, formatSpeed, formatTime, formatDistance } from '@/core/formatter';
 import { Problem } from '@/core/generator';
+import { storyboardRegistry } from '@/components/anim/registry';
+import { StoryboardStage } from '@/components/anim/StoryboardStage';
 
-const SumDifferenceVisualization = dynamic(() => import('@/components/TopicVisualizations').then((mod) => ({ default: mod.SumDifferenceVisualization })), { ssr: false });
-const SumMultipleVisualization = dynamic(() => import('@/components/TopicVisualizations').then((mod) => ({ default: mod.SumMultipleVisualization })), { ssr: false });
-const DifferenceMultipleVisualization = dynamic(() => import('@/components/TopicVisualizations').then((mod) => ({ default: mod.DifferenceMultipleVisualization })), { ssr: false });
 const MotionVisualization = dynamic(() => import('@/components/TopicVisualizations').then((mod) => ({ default: mod.MotionVisualization })), { ssr: false });
-const MeetingVisualization = dynamic(() => import('@/components/TopicVisualizations').then((mod) => ({ default: mod.MeetingVisualization })), { ssr: false });
-const ChasingVisualization = dynamic(() => import('@/components/TopicVisualizations').then((mod) => ({ default: mod.ChasingVisualization })), { ssr: false });
-const RectangleAreaVisualization = dynamic(() => import('@/components/TopicVisualizations').then((mod) => ({ default: mod.RectangleAreaVisualization })), { ssr: false });
 const TriangleAreaVisualization = dynamic(() => import('@/components/TopicVisualizations').then((mod) => ({ default: mod.TriangleAreaVisualization })), { ssr: false });
 const CircleAreaVisualization = dynamic(() => import('@/components/TopicVisualizations').then((mod) => ({ default: mod.CircleAreaVisualization })), { ssr: false });
 const RemainderVisualization = dynamic(() => import('@/components/TopicVisualizations').then((mod) => ({ default: mod.RemainderVisualization })), { ssr: false });
-const TreePlantingVisualization = dynamic(() => import('@/components/TopicVisualizations').then((mod) => ({ default: mod.TreePlantingVisualization })), { ssr: false });
 const AverageVisualization = dynamic(() => import('@/components/TopicVisualizations').then((mod) => ({ default: mod.AverageVisualization })), { ssr: false });
-const ChickenRabbitVisualization = dynamic(() => import('@/components/TopicVisualizations').then((mod) => ({ default: mod.ChickenRabbitVisualization })), { ssr: false });
 const MultiplicationVisualization = dynamic(() => import('@/components/TopicVisualizations').then((mod) => ({ default: mod.MultiplicationVisualization })), { ssr: false });
 const TrapezoidAreaVisualization = dynamic(() => import('@/components/TopicVisualizations').then((mod) => ({ default: mod.TrapezoidAreaVisualization })), { ssr: false });
 
@@ -122,6 +116,14 @@ const variableLabels: Record<string, string> = {
   d: '外项d',
   dividend: '被除数',
   divisor: '除数',
+  side: '边长',
+};
+
+// 个别母题生成的新题数字会超出通用滑块上限（如相遇/追及的路程、植树的路长），按母题覆盖
+const topicMaxOverrides: Record<string, Record<string, number>> = {
+  meeting: { distance: 800 },
+  chase: { distance: 800 },
+  'tree-planting': { length: 800 },
 };
 
 const getLabel = (varName: string) => variableLabels[varName] || varName;
@@ -251,169 +253,135 @@ const variableMaxValues: Record<string, number> = {
   divisor: 100,
 };
 
-const InteractiveControls = ({ 
-  topic, 
-  state, 
-  onStateChange 
-}: { 
-  topic: Topic; 
-  state: MathState; 
-  onStateChange: (updates: Partial<MathState>) => void; 
+const InteractiveControls = ({
+  topic,
+  state,
+  onStateChange,
+}: {
+  topic: Topic;
+  state: MathState;
+  onStateChange: (updates: Partial<MathState>) => void;
 }) => {
   const [activeSlider, setActiveSlider] = useState<string | null>(null);
-  const [inputValues, setInputValues] = useState<Record<string, string>>({});
-  const sliderRefs = useRef<Record<string, HTMLInputElement | null>>({});
+  const [draft, setDraft] = useState<{ name: string; text: string } | null>(null);
   const rafRef = useRef<number | null>(null);
+  const maxFor = (varName: string) => topicMaxOverrides[topic.id]?.[varName] ?? variableMaxValues[varName] ?? 100;
 
-  const handleSliderChange = useCallback((variable: string, value: number) => {
-    if (rafRef.current) {
-      cancelAnimationFrame(rafRef.current);
-    }
-    
-    rafRef.current = requestAnimationFrame(() => {
-      onStateChange({ [variable]: value });
-      setInputValues(prev => ({ ...prev, [variable]: String(value) }));
-    });
-  }, [onStateChange]);
-
-  const handleSliderStart = useCallback((variable: string) => {
-    setActiveSlider(variable);
+  useEffect(() => () => {
+    if (rafRef.current != null) cancelAnimationFrame(rafRef.current);
   }, []);
 
-  const handleSliderEnd = useCallback(() => {
-    setActiveSlider(null);
-  }, []);
+  const commit = useCallback(
+    (variable: string, value: number) => {
+      if (rafRef.current != null) cancelAnimationFrame(rafRef.current);
+      rafRef.current = requestAnimationFrame(() => {
+        rafRef.current = null;
+        onStateChange({ [variable]: value });
+      });
+    },
+    [onStateChange],
+  );
 
-  const handleInputChange = useCallback((variable: string, value: string) => {
-    setInputValues(prev => ({ ...prev, [variable]: value }));
-    const numValue = parseInt(value, 10);
-    const maxValue = variableMaxValues[variable] || 100;
-    
-    if (!isNaN(numValue) && numValue >= 1 && numValue <= maxValue) {
-      onStateChange({ [variable]: numValue });
-    } else if (value === '') {
-      onStateChange({ [variable]: 1 });
-    }
-  }, [onStateChange]);
+  const handleInputChange = useCallback(
+    (variable: string, text: string) => {
+      setDraft({ name: variable, text });
+      const maxValue = maxFor(variable);
+      const numValue = parseInt(text, 10);
+      if (!isNaN(numValue) && numValue >= 1 && numValue <= maxValue) {
+        commit(variable, numValue);
+      }
+    },
+    [commit],
+  );
 
-  const handleInputBlur = useCallback((variable: string) => {
-    const value = inputValues[variable];
-    const numValue = parseInt(value, 10);
-    const maxValue = variableMaxValues[variable] || 100;
-    
-    if (isNaN(numValue) || numValue < 1) {
-      const correctValue = 1;
-      setInputValues(prev => ({ ...prev, [variable]: String(correctValue) }));
-      onStateChange({ [variable]: correctValue });
-    } else if (numValue > maxValue) {
-      const correctValue = maxValue;
-      setInputValues(prev => ({ ...prev, [variable]: String(correctValue) }));
-      onStateChange({ [variable]: correctValue });
-    }
-  }, [inputValues, onStateChange]);
+  const handleInputBlur = useCallback(
+    (variable: string) => {
+      const maxValue = maxFor(variable);
+      let next: number | null = null;
+      if (draft && draft.name === variable) {
+        const numValue = parseInt(draft.text, 10);
+        if (isNaN(numValue) || numValue < 1) next = 1;
+        else if (numValue > maxValue) next = maxValue;
+      }
+      setDraft(null);
+      setActiveSlider(null);
+      if (next != null) onStateChange({ [variable]: next });
+    },
+    [draft, onStateChange],
+  );
 
   const inputVariables = topic.interaction.inputs;
-
-  const getLabel = (varName: string) => variableLabels[varName] || varName;
-  const getMaxValue = (varName: string) => variableMaxValues[varName] || 100;
-
   if (inputVariables.length === 0) return null;
 
   return (
-    <div className="mt-6 pt-6 border-t border-gray-100">
-      <div className="flex items-center gap-2 mb-4">
-        <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-green-400 to-green-600 flex items-center justify-center">
-          <svg className="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-          </svg>
-        </div>
-        <h3 className="text-sm font-semibold text-gray-700">参数调节</h3>
-        <span className="text-xs text-gray-400 ml-auto">拖动滑块调整数值</span>
+    <div className="mt-5 pt-4 border-t border-slate-100">
+      <div className="flex items-center gap-2 mb-3">
+        <h3 className="text-sm font-semibold text-slate-700">参数调节</h3>
+        <span className="hidden sm:inline text-xs text-slate-400 ml-auto">拖滑块或输入数字，模型与题目同步更新</span>
       </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {inputVariables.map((varName, index) => {
-          const value = state[varName] ?? 20;
-          const maxValue = getMaxValue(varName);
-          const percentage = ((value - 1) / (maxValue - 1)) * 100;
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-3">
+        {inputVariables.map((varName) => {
+          const value = Math.round((state[varName] ?? 20) * 100) / 100;
+          const maxValue = maxFor(varName);
+          const percentage = Math.max(0, Math.min(100, ((value - 1) / (maxValue - 1)) * 100));
           const isActive = activeSlider === varName;
-
+          const inputId = 'param-' + topic.id + '-' + varName;
+          const text = draft && draft.name === varName ? draft.text : String(value);
           return (
-            <div 
-              key={varName} 
-              className={`space-y-2 transition-all duration-75 ${isActive ? 'scale-[1.02]' : ''}`}
-              style={{
-                animationDelay: `${index * 0.08}s`,
-              }}
-            >
-              <div className="flex items-center justify-between">
-                <label className="text-xs font-medium text-gray-600">
+            <div key={varName}>
+              <div className="flex items-center justify-between gap-2 mb-1.5">
+                <label htmlFor={inputId} className="text-[13px] font-medium text-slate-600">
                   {getLabel(varName)}
                 </label>
                 <input
+                  id={inputId}
                   type="number"
-                  min="1"
+                  inputMode="numeric"
+                  min={1}
                   max={maxValue}
-                  value={inputValues[varName] || String(value)}
+                  value={text}
                   onChange={(e) => handleInputChange(varName, e.target.value)}
-                  onBlur={(e) => {
-                    handleInputBlur(varName);
-                    handleSliderEnd();
+                  onBlur={() => handleInputBlur(varName)}
+                  onFocus={() => {
+                    setActiveSlider(varName);
+                    setDraft({ name: varName, text: String(value) });
                   }}
-                  onFocus={() => setActiveSlider(varName)}
-                  className={`w-14 px-2 py-1 text-center font-mono text-base font-bold rounded-lg border-2 transition-all duration-75 ${
-                    isActive 
-                      ? 'border-primary-500 bg-primary-50 text-primary-600' 
-                      : 'border-gray-200 bg-gray-50 text-gray-700 focus:border-primary-400 focus:outline-none'
-                  }`}
+                  className="w-[4.5rem] px-2 py-1 text-center font-mono text-base font-bold rounded-lg border-2 border-slate-200 bg-slate-50 text-slate-700 focus:border-primary-400 focus:outline-none"
                 />
               </div>
-              
-              <div className="relative h-6 flex items-center select-none">
-                <div className="absolute inset-y-0 left-0 right-0 flex items-center">
-                  <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden shadow-inner">
-                    <div 
-                      className="h-full bg-gradient-to-r from-primary-400 via-primary-500 to-primary-600 rounded-full transition-all duration-50"
-                      style={{ 
-                        width: `${percentage}%`,
-                        boxShadow: isActive ? '0 0 10px rgba(59, 130, 246, 0.5)' : '0 0 4px rgba(59, 130, 246, 0.3)',
-                      }}
+              <div className="relative h-7 flex items-center select-none">
+                <div className="absolute inset-x-0 flex items-center">
+                  <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-gradient-to-r from-primary-400 to-primary-600 rounded-full"
+                      style={{ width: percentage + '%' }}
                     />
                   </div>
                 </div>
-                
                 <input
-                  ref={(el) => { sliderRefs.current[varName] = el; }}
                   type="range"
-                  min="1"
+                  aria-label={getLabel(varName)}
+                  min={1}
                   max={maxValue}
-                  value={value}
-                  onChange={(e) => handleSliderChange(varName, Number(e.target.value))}
-                  onMouseDown={() => handleSliderStart(varName)}
-                  onMouseUp={handleSliderEnd}
-                  onMouseLeave={handleSliderEnd}
-                  onTouchStart={() => handleSliderStart(varName)}
-                  onTouchEnd={handleSliderEnd}
-                  className="absolute inset-0 w-full opacity-0 cursor-pointer z-10"
+                  value={Math.round(value)}
+                  onChange={(e) => commit(varName, Number(e.target.value))}
+                  onMouseDown={() => setActiveSlider(varName)}
+                  onMouseUp={() => setActiveSlider(null)}
+                  onTouchStart={() => setActiveSlider(varName)}
+                  onTouchEnd={() => setActiveSlider(null)}
+                  className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
                 />
-                
-                <div 
-                  className={`absolute w-5 h-5 bg-white rounded-full border-2 border-primary-500 shadow-md transform -translate-y-1/2 transition-all duration-50 ${
-                    isActive ? 'scale-125 shadow-lg' : 'hover:scale-110'
-                  }`}
-                  style={{ 
-                    left: `calc(${percentage}% - 10px)`,
-                    top: '50%',
-                  }}
+                <div
+                  className={
+                    'pointer-events-none absolute w-5 h-5 bg-white rounded-full border-2 border-primary-500 shadow-md transform -translate-y-1/2 top-1/2 ' +
+                    (isActive ? 'scale-125' : '')
+                  }
+                  style={{ left: 'calc(' + percentage + '% - 10px)' }}
                 >
                   <div className="absolute inset-1 bg-primary-500 rounded-full" />
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <div className="w-1 h-1 bg-white rounded-full opacity-70" />
-                  </div>
                 </div>
               </div>
-              
-              <div className="flex justify-between text-xs text-gray-400">
+              <div className="flex justify-between text-[11px] text-slate-400">
                 <span>1</span>
                 <span>{maxValue}</span>
               </div>
@@ -661,43 +629,33 @@ export const VisualizationEngine = React.memo(function VisualizationEngine({ top
   }, [state]);
 
   const renderVisualization = useCallback(() => {
+    const storyboard = storyboardRegistry[topic.id];
+    if (storyboard) {
+      return <StoryboardStage spec={storyboard} state={state} />;
+    }
     switch (topic.id) {
-      case 'sum-difference':
-        return <SumDifferenceVisualization state={state} problem={problem} onStateChange={onStateChange} />;
-      case 'sum-multiple':
-        return <SumMultipleVisualization state={state} onStateChange={onStateChange} />;
-      case 'difference-multiple':
-        return <DifferenceMultipleVisualization state={state} onStateChange={onStateChange} />;
       case 'distance':
         return <MotionVisualization state={state} onStateChange={onStateChange} />;
-      case 'meeting':
-        return <MeetingVisualization state={state} onStateChange={onStateChange} />;
-      case 'chase':
-        return <ChasingVisualization state={state} onStateChange={onStateChange} />;
       case 'train-bridge':
         return <TrainBridgeVisualization state={state} />;
       case 'combined-shape':
         return <CombinedShapeVisualization state={state} />;
-      case 'area':
-        return <RectangleAreaVisualization state={state} onStateChange={onStateChange} />;
       case 'triangle-area':
         return <TriangleAreaVisualization state={state} onStateChange={onStateChange} />;
       case 'circle':
         return <CircleAreaVisualization state={state} onStateChange={onStateChange} />;
       case 'remainder':
         return <RemainderVisualization state={state} onStateChange={onStateChange} />;
-      case 'tree-planting':
-        return <TreePlantingVisualization state={state} onStateChange={onStateChange} />;
       case 'average':
         return <AverageVisualization state={state} onStateChange={onStateChange} />;
-      case 'chicken-rabbit':
-        return <ChickenRabbitVisualization state={state} onStateChange={onStateChange} />;
       case 'multiplication':
         return <MultiplicationVisualization state={state} onStateChange={onStateChange} />;
       case 'trapezoid-area':
         return <TrapezoidAreaVisualization state={state} onStateChange={onStateChange} />;
+      case 'parallelogram':
       case 'parallelogram-area':
         return <ParallelogramAreaVisualization state={state} />;
+      case 'square':
       case 'square-area':
         return <SquareAreaVisualization state={state} onStateChange={onStateChange} />;
       case 'normalization':
@@ -742,76 +700,22 @@ export const VisualizationEngine = React.memo(function VisualizationEngine({ top
   }, [topic, state, problem, onStateChange]);
 
   return (
-    <div 
-      ref={containerRef} 
-      className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 relative transition-all duration-500 ease-out flex flex-col"
-    >
-      <div className="flex items-center gap-2 mb-4">
-        <div className="w-8 h-8 rounded-lg" style={{ backgroundColor: COLORS.info[100] }}>
-          <svg className="w-4 h-4" style={{ color: COLORS.info[600] }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-          </svg>
-        </div>
-        <h2 className="text-lg font-semibold text-gray-800">可视化模型</h2>
-      </div>
-
+    <div ref={containerRef} className="relative">
       <div className="relative min-h-[200px]">
         {isLoading ? (
           <div className="absolute inset-0 bg-white/95 flex flex-col items-center justify-center z-10 rounded-xl">
-            <div className="relative w-16 h-16 mb-4">
-              <div className="absolute inset-0 border-4 border-blue-200 rounded-full" style={{ animation: 'spin 1.2s linear infinite' }} />
-              <div className="absolute inset-0 border-4 border-transparent border-t-blue-500 rounded-full" style={{ animation: 'spin 0.8s linear infinite' }} />
-              <div className="absolute inset-3 bg-white rounded-full flex items-center justify-center shadow-sm">
-                <svg className="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-                </svg>
-              </div>
-            </div>
-            <div className="text-sm text-gray-500" style={{ animation: 'fadeIn 0.5s ease-out' }}>加载模型中...</div>
+            <div className="w-10 h-10 border-4 border-blue-200 border-t-blue-500 rounded-full animate-spin mb-3" />
+            <div className="text-sm text-gray-500">加载模型中...</div>
           </div>
         ) : null}
-        
-        <Suspense fallback={
-          <div className="absolute inset-0 bg-white/95 flex flex-col items-center justify-center z-10 rounded-xl">
-            <div className="relative w-16 h-16 mb-4">
-              <div className="absolute inset-0 border-4 border-blue-200 rounded-full" style={{ animation: 'spin 1.2s linear infinite' }} />
-              <div className="absolute inset-0 border-4 border-transparent border-t-blue-500 rounded-full" style={{ animation: 'spin 0.8s linear infinite' }} />
-              <div className="absolute inset-3 bg-white rounded-full flex items-center justify-center shadow-sm">
-                <svg className="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-                </svg>
-              </div>
-            </div>
-            <div className="text-sm text-gray-500" style={{ animation: 'fadeIn 0.5s ease-out' }}>加载模型中...</div>
-          </div>
-        }>
-          <div 
-            className={`transition-all duration-500 ease-out ${isLoading ? 'opacity-0 scale-95' : 'opacity-100 scale-100'} ${isAnimating ? 'animate-pulse-light' : ''}`}
-          >
+        <Suspense fallback={<div className="text-sm text-gray-500 py-10 text-center">加载模型中...</div>}>
+          <div className={'transition-opacity duration-300 ' + (isLoading ? 'opacity-0' : 'opacity-100')}>
             {renderVisualization()}
           </div>
         </Suspense>
       </div>
 
       {onStateChange && <InteractiveControls topic={topic} state={state} onStateChange={onStateChange} />}
-      
-      <style>{`
-        @keyframes spin {
-          from { transform: rotate(0deg); }
-          to { transform: rotate(360deg); }
-        }
-        @keyframes fadeIn {
-          from { opacity: 0; transform: translateY(5px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes pulseLight {
-          0%, 100% { opacity: 1; }
-          50% { opacity: 0.85; }
-        }
-        .animate-pulse-light {
-          animation: pulseLight 0.3s ease-out;
-        }
-      `}</style>
     </div>
   );
 });

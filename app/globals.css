@@ -164,3 +164,50 @@ body { overflow-x: hidden; -webkit-tap-highlight-color: rgba(37, 99, 235, 0.12);
 }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* ===== 数学母题分步演示（components/anim）统一视觉变量 ===== */
+:root {
+  --anim-primary: #3b82f6;
+  --anim-primary-soft: #dbeafe;
+  --anim-amber: #f59e0b;
+  --anim-amber-soft: #fef3c7;
+  --anim-green: #10b981;
+  --anim-green-soft: #d1fae5;
+  --anim-red: #ef4444;
+  --anim-red-soft: #fee2e2;
+  --anim-ink: #1e293b;
+  --anim-muted: #64748b;
+  --anim-canvas: #f8fafc;
+  --anim-grid: #e2e8f0;
+  --anim-line: #cbd5e1;
+}
+
+.anim-ctrl {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  min-height: 44px;
+  padding: 0 0.75rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--anim-grid);
+  background: #fff;
+  color: #334155;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 200ms cubic-bezier(0.4, 0, 0.2, 1), border-color 200ms, transform 150ms;
+}
+.anim-ctrl:hover { background: #f8fafc; }
+.anim-ctrl:active { transform: scale(0.97); }
+.anim-ctrl:disabled { opacity: 0.45; cursor: not-allowed; }
+.anim-ctrl-primary {
+  background: var(--anim-primary);
+  border-color: var(--anim-primary);
+  color: #fff;
+}
+.anim-ctrl-primary:hover { background: #2563eb; }
+.anim-ctrl:focus-visible { outline: 2px solid var(--anim-primary); outline-offset: 2px; }

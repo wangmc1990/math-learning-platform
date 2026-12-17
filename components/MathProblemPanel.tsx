@@ -8,10 +8,48 @@ import { generateProblem, Problem } from '@/core/generator';
 
 interface MathProblemPanelProps {
   topic: Topic;
+  /** 当前输入参数（滑块/新题目都会改它） */
   state: MathState;
+  /** 由同一份输入算出的派生量：答案数字只读这一份，保证四处同源 */
+  calculatedState: MathState;
   onStateChange: (updates: Partial<MathState>) => void;
   onProblemChange?: (problem: Problem) => void;
 }
+
+const answerLabels: Record<string, string> = {
+  A: '数 A',
+  B: '数 B',
+  small: '小数',
+  large: '大数',
+  time: '时间（小时）',
+  gapCount: '间隔数',
+  treesBoth: '两端都栽（棵）',
+  treesOne: '只栽一端（棵）',
+  area: '面积（平方米）',
+  perimeter: '周长（米）',
+  rabbit: '兔（只）',
+  chicken: '鸡（只）',
+  distance: '路程',
+  speed: '速度',
+  product: '积',
+  quotient: '商',
+  average: '平均数',
+  unit: '每份数',
+  newCount: '新数量',
+  newTotal: '新总量',
+  volume: '体积',
+  surface: '表面积',
+  diff: '年龄差',
+  futureFatherAge: '爸爸未来年龄',
+  futureChildAge: '孩子未来年龄',
+  sumNumerator: '和的分子',
+  sumDenominator: '和的分母',
+  productNumerator: '积的分子',
+  productDenominator: '积的分母',
+  percent: '百分数',
+  d: '外项 d',
+  remainder: '余数',
+};
 
 const problemTemplates: Record<string, (problem: Problem) => string> = {
   'sum-difference': (p) => `两个数的和是${p.variables.S}，差是${p.variables.D}，求这两个数分别是多少？`,
@@ -38,7 +76,7 @@ const problemTemplates: Record<string, (problem: Problem) => string> = {
   'remainder': (p) => `有${p.variables.dividend}个苹果，每${p.variables.divisor}个装一袋，可以装几袋？还剩几个？`,
 };
 
-export function MathProblemPanel({ topic, state, onStateChange, onProblemChange }: MathProblemPanelProps) {
+export function MathProblemPanel({ topic, state, calculatedState, onStateChange, onProblemChange }: MathProblemPanelProps) {
   const [problem, setProblem] = useState<Problem | null>(null);
   const [showAnswer, setShowAnswer] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
@@ -68,14 +106,34 @@ export function MathProblemPanel({ topic, state, onStateChange, onProblemChange 
     generateNewProblem();
   }, [topic.id]);
 
+  // 题目文字永远由“当前输入参数”生成：拖滑块时题干数字同步变化
   const getQuestionText = () => {
-    if (!problem) return '';
     const template = problemTemplates[topic.id];
     if (template) {
-      return template(problem);
+      const view: Problem = {
+        ...(problem ?? {
+          id: 'live',
+          topicId: topic.id,
+          question: '',
+          variables: {},
+          answer: {},
+          difficulty: 'easy' as const,
+        }),
+        variables: { ...state },
+      };
+      return template(view);
     }
-    return problem.question;
+    return problem?.question ?? '';
   };
+
+  // 答案同样从 calculatedState 实时取，和模型、解析保持同源
+  const answerEntries: [string, number][] = problem
+    ? Object.keys(problem.answer).map((key) => {
+        const live = calculatedState[key];
+        const fallback = problem.answer[key];
+        return [key, typeof live === 'number' && Number.isFinite(live) ? live : fallback];
+      })
+    : [];
 
   const handleSpeech = () => {
     if ('speechSynthesis' in window) {
@@ -169,10 +227,10 @@ export function MathProblemPanel({ topic, state, onStateChange, onProblemChange 
             <div className="bg-green-50 rounded-lg p-4">
               <div className="text-xs font-medium text-green-600 mb-2 uppercase tracking-wide">参考答案</div>
               <div className="space-y-2">
-                {Object.entries(problem.answer).map(([key, value]) => (
+                {answerEntries.map(([key, value]) => (
                   <div key={key} className="flex items-center justify-between">
-                    <span className="text-gray-600">{key}:</span>
-                    <span className="font-semibold text-green-700">{value}</span>
+                    <span className="text-gray-600">{answerLabels[key] ?? key}:</span>
+                    <span className="font-semibold text-green-700">{smartFormatNumber(value)}</span>
                   </div>
                 ))}
               </div>
