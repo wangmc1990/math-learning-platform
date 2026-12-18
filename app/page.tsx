@@ -332,7 +332,7 @@ export default function HomePage() {
   return (
     <div className="min-h-screen">
       <HomeIntro />
-      <section className="relative overflow-hidden">
+      <section className="relative hidden overflow-hidden md:block">
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-14 md:pt-20 pb-6 sm:pb-10">
           <div className="text-center">
             <h1 className="text-[32px] sm:text-5xl md:text-6xl font-extrabold text-gray-900 mb-4 sm:mb-5 leading-[1.14] tracking-tight">

@@ -401,12 +401,70 @@ body { overflow-x: hidden; -webkit-tap-highlight-color: rgba(14, 165, 233, 0.12)
   box-shadow: 0 12px 24px -20px rgba(11, 18, 32, 0.4);
 }
 
-/* ===== 知识星座：点亮的星轻轻闪烁 ===== */
-@keyframes starTwinkle {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.62; }
+/* ===== 开窍光阶：点亮的灯、流光、下一盏、灯塔、萤火 ===== */
+@keyframes kqLampOn { 0% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes kqTwinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+.kq-lamp-on {
+  animation: kqLampOn 620ms cubic-bezier(0.22, 1, 0.36, 1) both, kqTwinkle 3.8s ease-in-out infinite;
 }
-.constellation-star { animation: starTwinkle 4.2s ease-in-out infinite; }
+@keyframes kqFlow { to { stroke-dashoffset: -32; } }
+.kq-flow { stroke-dasharray: 5 11; animation: kqFlow 1.5s linear infinite; }
+
+@keyframes kqRing {
+  0% { transform: scale(0.55); opacity: 0.95; }
+  70% { opacity: 0.3; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+.kq-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: kqRing 2.2s cubic-bezier(0.2, 0.7, 0.3, 1) infinite;
+}
+
+@keyframes kqSpin { to { transform: rotate(360deg); } }
+.kq-beacon-rays {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: kqSpin 18s linear infinite;
+}
+@keyframes kqBeacon { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+.kq-beacon-core { animation: kqBeacon 2.8s ease-in-out infinite; }
+
+@keyframes kqFly {
+  0%, 100% { transform: translateY(0); opacity: 0.3; }
+  50% { transform: translateY(-14px); opacity: 0.95; }
+}
+.kq-firefly { animation: kqFly 8s ease-in-out infinite; }
+
+@keyframes kqSweep {
+  0% { transform: translateX(-220px); opacity: 0; }
+  10% { opacity: 0.9; }
+  70% { opacity: 0.9; }
+  100% { transform: translateX(var(--kq-to, 1120px)); opacity: 0; }
+}
+.kq-sweep { --kq-to: 1120px; animation: kqSweep 8.5s ease-in-out infinite; }
+.kq-sweep.kq-sweep-t { --kq-to: 470px; }
+
+@keyframes kqFrontier { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.45); opacity: 0.75; } }
+.kq-frontier {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: kqFrontier 2.2s ease-in-out infinite;
+}
+
+@keyframes kqBadge {
+  0% { opacity: 0; transform: translateY(6px) scale(0.8); }
+  60% { opacity: 1; transform: translateY(0) scale(1.08); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.kq-newbadge { animation: kqBadge 520ms cubic-bezier(0.22, 1.4, 0.36, 1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .kq-lamp-on, .kq-flow, .kq-ring, .kq-beacon-rays, .kq-beacon-core, .kq-firefly, .kq-sweep, .kq-frontier, .kq-newbadge {
+    animation: none;
+  }
+  .kq-sweep { display: none; }
+}
 
 .kaiqiao-stamp {
   display: inline-flex;
