@@ -7,15 +7,15 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 const useIsoLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 /**
- * 首页开场动画（约 4 秒，深墨幕）：「一隙光 · 晨雾玻璃」主题的开场
+ * 首页开场动画（约 5 秒，深墨幕）：「一隙光 · 晨雾玻璃」主题的开场
  *
  *  0.0–0.5s  墨幕亮起：深墨底上，青蓝光晕从中心慢慢透出
- *  0.1–2.5s  聚：九十多个知识碎片（数学公式 / 历地生 / 理化 / 古诗文）+ 两千多个光点，
+ *  0.1–2.9s  聚：近两百条知识碎片（数学公式 / 历地生 / 理化 / 古诗文）+ 三千多个光点，
  *            分远中近三层，沿缓弯弧线从四周加速飞向中央「开窍」的笔画位置
- *  2.4–3.0s  开：中央一道横向光缝向上下展开，「开窍」由光缝里显形，
+ *  3.0–3.55s 开：中央一道横向光缝向上下展开，「开窍」由光缝里显形，
  *            一笔荧光黄短划从左到右掠过字面（开窍一瞬）
- *  2.9–3.3s  字幕：173 个母题，看懂了就开窍
- *  3.3–4.0s  散幕：墨幕沿光缝向上下溶开，露出背后的首页
+ *  3.7–4.1s  字幕：173 个母题，看懂了就开窍
+ *  4.15–4.9s 散幕：墨幕沿光缝向上下溶开，露出背后的首页
  *
  * - 同一标签页（会话）只播一次；地址带 ?intro=1 可强制重看
  * - 点任意处、按 Esc / Enter / 空格 或点「跳过」立即进首页
@@ -125,6 +125,63 @@ const POOL: Array<{ text: string; serif?: boolean; color?: string }> = [
   { text: '路漫漫其修远兮', serif: true, color: C_YELLOW },
   { text: '长风破浪会有时', serif: true, color: C_WHITE },
   { text: '问渠那得清如许', serif: true, color: C_WHITE },
+  // —— 补充：小学 / 初中数学 ——
+  { text: 'S = a × b', serif: true, color: C_WHITE },
+  { text: 'C = 4a', serif: true, color: C_MUTED },
+  { text: 'V = a³', serif: true, color: C_CYAN },
+  { text: 'V = πr²h', serif: true, color: C_WHITE },
+  { text: '除以一个数 = 乘它的倒数', serif: false, color: C_WHITE },
+  { text: '0.25 = 1/4 = 25%', serif: true, color: C_YELLOW },
+  { text: '最大公因数 · 最小公倍数', serif: false, color: C_WHITE },
+  { text: '1 小时 = 60 分', serif: false, color: C_MUTED },
+  { text: '三角形内角和 = 180°', serif: false, color: C_CYAN },
+  { text: '同位角相等 → 两直线平行', serif: false, color: C_WHITE },
+  { text: '中位线 = 底边的一半', serif: false, color: C_WHITE },
+  { text: '对角线互相平分 → 平行四边形', serif: false, color: C_WHITE },
+  { text: 'Δ = b² − 4ac', serif: true, color: C_YELLOW },
+  { text: 'y = a(x − h)² + k', serif: true, color: C_CYAN },
+  { text: 'tan A = 对边 ÷ 邻边', serif: true, color: C_WHITE },
+  { text: '弧长 = nπr ÷ 180', serif: true, color: C_WHITE },
+  { text: '圆心角 = 2 × 圆周角', serif: false, color: C_CYAN },
+  { text: 'a³ + b³ = (a + b)(a² − ab + b²)', serif: true, color: C_WHITE },
+  { text: 'a² + b² = c²（勾股定理）', serif: true, color: C_CYAN },
+  { text: '对称轴：x = −b ÷ 2a', serif: false, color: C_WHITE },
+  // —— 补充：历史 ——
+  { text: '文景之治', serif: false, color: C_WHITE },
+  { text: '开元盛世', serif: false, color: C_YELLOW },
+  { text: '王安石变法', serif: false, color: C_WHITE },
+  { text: '《资治通鉴》', serif: false, color: C_MUTED },
+  { text: '郑成功收复台湾', serif: false, color: C_WHITE },
+  { text: '1919 年 五四运动', serif: false, color: C_WHITE },
+  { text: '都江堰 · 李冰', serif: false, color: C_MUTED },
+  // —— 补充：地理 ——
+  { text: '海拔每升 100 米，气温降 0.6℃', serif: false, color: C_WHITE },
+  { text: '地球公转一周约 365 天', serif: false, color: C_WHITE },
+  { text: '亚洲：面积最大的一洲', serif: false, color: C_WHITE },
+  { text: '黄河——母亲河', serif: false, color: C_YELLOW },
+  { text: '热带雨林：全年高温多雨', serif: false, color: C_MUTED },
+  { text: '季风区与非季风区', serif: false, color: C_WHITE },
+  // —— 补充：生物 ——
+  { text: '线粒体：细胞的动力车间', serif: false, color: C_WHITE },
+  { text: '蒸腾作用：根部到叶片', serif: false, color: C_WHITE },
+  { text: 'DNA → 基因 → 性状', serif: false, color: C_YELLOW },
+  { text: '食物网：多条食物链交错', serif: false, color: C_MUTED },
+  { text: '血液循环：体循环 + 肺循环', serif: false, color: C_WHITE },
+  // —— 补充：物理 / 化学 ——
+  { text: 'ρ = m ÷ V', serif: true, color: C_CYAN },
+  { text: 's = vt', serif: true, color: C_WHITE },
+  { text: '杠杆平衡：F₁L₁ = F₂L₂', serif: true, color: C_CYAN },
+  { text: '电功 W = UIt', serif: true, color: C_WHITE },
+  { text: '化合价代数和为 0', serif: false, color: C_MUTED },
+  { text: 'CaCO₃ → CaO + CO₂', serif: true, color: C_CYAN },
+  { text: '燃烧三条件：可燃物 · 氧气 · 着火点', serif: false, color: C_WHITE },
+  // —— 补充：语文 / 古诗文 ——
+  { text: '春眠不觉晓', serif: true, color: C_WHITE },
+  { text: '举头望明月', serif: true, color: C_WHITE },
+  { text: '会当凌绝顶', serif: true, color: C_YELLOW },
+  { text: '沉舟侧畔千帆过', serif: true, color: C_WHITE },
+  { text: '山重水复疑无路', serif: true, color: C_WHITE },
+  { text: '大漠孤烟直', serif: true, color: C_MUTED },
 ];
 
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
@@ -216,11 +273,11 @@ function sampleGlyphs(fs: number, cx: number, cy: number) {
 }
 
 /** 时间轴（秒）：聚拢 → 开字 → 字幕 → 散幕，共约 4 秒 */
-const T_GLYPH = 2.42;
-const T_HL = 2.6;
-const T_CAP = 2.92;
-const T_DISS = 3.3;
-const T_END = 3.96;
+const T_GLYPH = 3.0;
+const T_HL = 3.22;
+const T_CAP = 3.68;
+const T_DISS = 4.15;
+const T_END = 4.9;
 
 export default function HomeIntro() {
   const [phase, setPhase] = useState<'intro' | 'leaving' | 'done'>('intro');
@@ -327,7 +384,7 @@ export default function HomeIntro() {
 
       // —— 1) 光点：飞向「开窍」的笔画位置，落定后组成字 ——
       const dotColors = [C_WHITE, C_WHITE, C_WHITE, C_WHITE, C_WHITE, C_WHITE, C_CYAN, C_CYAN, C_SKY, C_YELLOW];
-      const dotMax = isSmall ? 1200 : 2300;
+      const dotMax = isSmall ? 1800 : 3400;
       dots = pts.slice(0, dotMax).map((p) => {
         const ang = rand(0, Math.PI * 2);
         const R = diag * rand(0.5, 0.78);
@@ -344,15 +401,15 @@ export default function HomeIntro() {
           cyp: (sy + p.y) / 2 + (dx / len) * arc,
           tx: p.x,
           ty: p.y,
-          delay: rand(0.02, 1.05),
-          dur: rand(1.12, 1.5),
+          delay: rand(0.02, 1.35),
+          dur: rand(1.25, 1.6),
           r: rand(1.0, 2.1) * Math.min(1, fs / 120),
           color: dotColors[Math.floor(Math.random() * dotColors.length)],
         };
       });
 
       // —— 2) 知识碎片：远中近三层，九十多个 ——
-      const k = isSmall ? 46 : w < 1024 ? 68 : 94;
+      const k = isSmall ? 96 : w < 1024 ? 140 : 190;
       const order = POOL.map((_, i) => i);
       for (let i = order.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
@@ -384,14 +441,14 @@ export default function HomeIntro() {
           tx: tgt.x,
           ty: tgt.y,
           rot: rand(-0.4, 0.4),
-          delay: [rand(0.0, 0.3), rand(0.03, 0.6), rand(0.05, 0.82)][layer],
-          dur: [rand(1.3, 1.56), rand(1.22, 1.5), rand(1.14, 1.42)][layer],
+          delay: [rand(0.0, 0.38), rand(0.04, 0.76), rand(0.06, 1.05)][layer],
+          dur: [rand(1.6, 1.9), rand(1.5, 1.8), rand(1.4, 1.72)][layer],
           alpha: [0.5, 0.78, 1][layer],
         };
       });
 
       // —— 3) 墨幕里的微尘：从第 0 帧就在，避免开场空屏 ——
-      const dustN = isSmall ? 46 : 80;
+      const dustN = isSmall ? 60 : 110;
       specks = Array.from({ length: dustN }, () => ({
         x: rand(0, w),
         y: rand(0, h),
@@ -437,7 +494,7 @@ export default function HomeIntro() {
       }
 
       // 中心青蓝光晕，越接近开字越亮；右下角点一点暖黄
-      const glow = smooth(t / 2.3);
+      const glow = smooth(t / 2.9);
       const rg = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(w, h) * 0.58);
       rg.addColorStop(0, `rgba(14,165,233,${(0.1 + 0.16 * glow) * (1 - dp)})`);
       rg.addColorStop(0.55, `rgba(6,182,212,${(0.05 + 0.06 * glow) * (1 - dp)})`);
@@ -520,7 +577,7 @@ export default function HomeIntro() {
       }
 
       // ===== 4) 开：一道横向光缝向上下展开，「开窍」由光缝里显形 =====
-      const gp = t > T_GLYPH ? clamp01((t - T_GLYPH) / 0.5) : 0;
+      const gp = t > T_GLYPH ? clamp01((t - T_GLYPH) / 0.55) : 0;
       const glyphFade = 1 - smooth(dp * 2.8);
       if (gp > 0 && glyphFade > 0.01) {
         const gs = smooth(gp);
@@ -541,7 +598,7 @@ export default function HomeIntro() {
         ctx.fillText('窍', layout.left + layout.w1 + layout.gap, cy);
 
         // 一笔荧光黄短划从左到右掠过字面：被划到的部分变成深墨色
-        const hp = smooth((t - T_HL) / 0.58);
+        const hp = smooth((t - T_HL) / 0.6);
         if (hp > 0) {
           const bx = layout.left - fs * 0.08;
           const by = cy + fs * 0.02;
