@@ -114,7 +114,7 @@ export default function ProfilePage() {
   if (!user) {
     return (
       <div className="max-w-md mx-auto px-4 py-8 sm:py-12">
-        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 text-center">
+        <div className="glass-card p-6 text-center">
           <div className="w-14 h-14 mx-auto rounded-full bg-primary-50 text-primary-600 flex items-center justify-center">
             <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
@@ -174,7 +174,7 @@ export default function ProfilePage() {
   return (
     <div className="max-w-3xl mx-auto px-3 sm:px-6 py-4 sm:py-8 space-y-4 sm:space-y-5">
       {/* 账号卡片 */}
-      <div className="bg-gradient-to-r from-primary-600 to-primary-700 rounded-2xl p-4 sm:p-5 text-white">
+      <div className="relative overflow-hidden bg-gradient-to-r from-primary-500 via-primary-600 to-cyan-600 rounded-3xl p-4 sm:p-5 text-white shadow-[0_22px_48px_-24px_rgba(14,165,233,0.75)]">
         <div className="flex items-center gap-3">
           <div className="w-12 h-12 rounded-full bg-white/20 text-white text-xl font-bold flex items-center justify-center flex-shrink-0">
             {data.user.nickname.slice(0, 1)}
@@ -231,7 +231,7 @@ export default function ProfilePage() {
       ) : null}
 
       {!user.isParent ? (
-        <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-4 flex flex-col sm:flex-row sm:items-center gap-3">
+        <div className="glass-card p-4 flex flex-col sm:flex-row sm:items-center gap-3">
           <div className="min-w-0 flex-1">
             <div className="text-sm font-semibold text-gray-900">家长绑定</div>
             <div className="text-xs text-gray-500 mt-0.5 leading-relaxed">
@@ -298,7 +298,7 @@ export default function ProfilePage() {
           </div>
         </Link>
       ) : (
-        <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-4 flex items-center justify-between gap-3">
+        <div className="glass-card p-4 flex items-center justify-between gap-3">
           <div>
             <div className="text-sm font-semibold text-gray-900">还没有开始练习</div>
             <div className="text-xs text-gray-500 mt-1">从综合学科选一科开始，进度会自动记在这里</div>
@@ -313,7 +313,7 @@ export default function ProfilePage() {
       )}
 
       {/* 各学科进度 */}
-      <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-4 sm:p-5">
+      <div className="glass-card p-4 sm:p-5">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-base font-semibold text-gray-900">综合学科进度</h2>
           <Link href="/subjects" className="text-sm text-primary-600 hover:underline">
@@ -373,7 +373,7 @@ export default function ProfilePage() {
       </div>
 
       {/* 数学 AI 练习 */}
-      <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-4 sm:p-5">
+      <div className="glass-card p-4 sm:p-5">
         <div className="flex items-center justify-between gap-3">
           <div>
             <h2 className="text-base font-semibold text-gray-900">数学 AI 练习</h2>
@@ -394,7 +394,7 @@ export default function ProfilePage() {
 
       {/* 薄弱单元 */}
       {data.weakUnits.length > 0 && (
-        <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-4 sm:p-5">
+        <div className="glass-card p-4 sm:p-5">
           <h2 className="text-base font-semibold text-gray-900 mb-3">需要加强的单元</h2>
           <div className="space-y-2.5">
             {data.weakUnits.map((w) => (
@@ -421,7 +421,7 @@ export default function ProfilePage() {
       )}
 
       {/* 最近练习 */}
-      <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-4 sm:p-5">
+      <div className="glass-card p-4 sm:p-5">
         <div className="flex items-center justify-between mb-3">
           <h2 className="text-base font-semibold text-gray-900">最近练习</h2>
           <div className="flex items-center gap-3 text-xs">
@@ -465,28 +465,28 @@ export default function ProfilePage() {
       <div className="grid grid-cols-4 gap-2">
         <Link
           href="/subjects"
-          className="min-h-[56px] rounded-xl bg-white border border-gray-100 shadow-sm flex flex-col items-center justify-center text-sm font-medium text-gray-700 hover:border-primary-200"
+          className="glass-card min-h-[56px] flex flex-col items-center justify-center text-sm font-medium text-gray-700 hover:border-primary-200"
         >
           <span>📚</span>
           <span className="mt-0.5">综合学科</span>
         </Link>
         <Link
           href="/favorites"
-          className="min-h-[56px] rounded-xl bg-white border border-gray-100 shadow-sm flex flex-col items-center justify-center text-sm font-medium text-gray-700 hover:border-primary-200"
+          className="glass-card min-h-[56px] flex flex-col items-center justify-center text-sm font-medium text-gray-700 hover:border-primary-200"
         >
           <span>⭐</span>
           <span className="mt-0.5">收藏 · 错题</span>
         </Link>
         <Link
           href="/practice"
-          className="min-h-[56px] rounded-xl bg-white border border-gray-100 shadow-sm flex flex-col items-center justify-center text-sm font-medium text-gray-700 hover:border-primary-200"
+          className="glass-card min-h-[56px] flex flex-col items-center justify-center text-sm font-medium text-gray-700 hover:border-primary-200"
         >
           <span>🧮</span>
           <span className="mt-0.5">数学练习</span>
         </Link>
         <Link
           href="/"
-          className="min-h-[56px] rounded-xl bg-white border border-gray-100 shadow-sm flex flex-col items-center justify-center text-sm font-medium text-gray-700 hover:border-primary-200"
+          className="glass-card min-h-[56px] flex flex-col items-center justify-center text-sm font-medium text-gray-700 hover:border-primary-200"
         >
           <span>🏠</span>
           <span className="mt-0.5">首页</span>

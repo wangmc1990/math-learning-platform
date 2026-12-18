@@ -111,7 +111,7 @@ export default function FamilyPage() {
   if (status === 'unauth') {
     return (
       <div className="max-w-md mx-auto px-4 py-12 text-center">
-        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+        <div className="glass-card p-6">
           <h1 className="text-lg font-bold text-gray-900">家长看板</h1>
           <p className="mt-2 text-sm text-gray-500">请先用家长账号登录。</p>
           <Link
@@ -128,7 +128,7 @@ export default function FamilyPage() {
   if (status === 'forbidden') {
     return (
       <div className="max-w-md mx-auto px-4 py-12 text-center">
-        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+        <div className="glass-card p-6">
           <h1 className="text-lg font-bold text-gray-900">家长看板</h1>
           <p className="mt-2 text-sm text-gray-500">
             这个页面只有家长账号可以打开。孩子账号只能看到自己的学习记录。
@@ -198,7 +198,7 @@ export default function FamilyPage() {
       </div>
 
       {/* 绑定孩子 */}
-      <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-4 sm:p-5">
+      <div className="glass-card p-4 sm:p-5">
         <h2 className="text-sm font-semibold text-gray-900">绑定孩子账号</h2>
         <p className="text-xs text-gray-500 mt-1 leading-relaxed">
           让孩子登录后在「我的」页点「生成家长绑定码」，把屏幕上 6 位数字填在这里（10 分钟内有效，只能用一次）。
@@ -234,7 +234,7 @@ export default function FamilyPage() {
       ) : null}
 
       {data.children.length === 0 ? (
-        <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-6 text-center text-sm text-gray-500">
+        <div className="glass-card p-6 text-center text-sm text-gray-500">
           还没有绑定孩子账号。在上面输入用户名绑定后，这里会显示孩子的学习数据。
         </div>
       ) : (
@@ -252,7 +252,7 @@ export default function FamilyPage() {
       )}
 
       {/* 奖励清单管理 */}
-      <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-4 sm:p-5">
+      <div className="glass-card p-4 sm:p-5">
         <h2 className="text-base font-semibold text-gray-900">奖励清单</h2>
         <p className="text-xs text-gray-500 mt-1">
           星星攒够后由你在这里（孩子的卡片里）确认兑换。清单可以自己改：加一个“实际的”奖励，或删掉不合适的。
@@ -362,7 +362,7 @@ function ChildCard({
   const exemptOnDate = Boolean(s.week.find((d) => d.date === exDate)?.exempt);
 
   return (
-    <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-4 sm:p-5 space-y-4">
+    <div className="glass-card p-4 sm:p-5 space-y-4">
       {/* 孩子信息 */}
       <div className="flex items-center gap-3">
         <div className="w-11 h-11 rounded-full bg-primary-600 text-white text-lg font-bold flex items-center justify-center flex-shrink-0">

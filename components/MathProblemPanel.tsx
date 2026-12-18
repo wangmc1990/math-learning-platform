@@ -180,7 +180,7 @@ export function MathProblemPanel({ topic, state, calculatedState, onStateChange,
   };
 
   return (
-    <div className="bg-white rounded-lg shadow-sm border border-gray-100 p-5 h-full">
+    <div className="glass-card p-5 h-full">
       <div className="flex items-center gap-3 mb-4">
         <div className="w-8 h-8 rounded-md bg-primary-50 flex items-center justify-center">
           <svg className="w-4 h-4 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">

@@ -74,7 +74,7 @@ export default function BottomNav() {
   return (
     <nav
       aria-label="底部导航"
-      className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md border-t border-gray-200 shadow-[0_-2px_12px_rgba(15,23,42,0.06)]"
+      className="glass-nav md:hidden fixed bottom-0 left-0 right-0 z-50"
     >
       <div
         className="flex items-stretch"
@@ -95,7 +95,7 @@ export default function BottomNav() {
               {active && (
                 <span
                   aria-hidden="true"
-                  className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-[3px] rounded-b-full bg-primary-600"
+                  className="absolute top-0 left-1/2 -translate-x-1/2 w-9 h-[3px] rounded-b-full bg-gradient-to-r from-primary-500 to-cyan-500 shadow-[0_2px_8px_rgba(14,165,233,0.6)]"
                 />
               )}
               {item.icon(active)}

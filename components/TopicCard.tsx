@@ -9,7 +9,7 @@ export function TopicCard({ topic }: TopicCardProps) {
   return (
     <Link
       href={`/topic/${topic.id}`}
-      className="group bg-white rounded-lg shadow-sm hover:shadow-md transition-all duration-200 p-5 border border-gray-100 hover:border-primary-200"
+      className="glass-card group hover:shadow-md transition-all duration-200 p-5 hover:border-primary-200"
     >
       <div className="flex items-center gap-4">
         <div className="w-12 h-12 rounded-lg bg-primary-50 flex items-center justify-center text-lg font-semibold text-primary-600 group-hover:bg-primary-100 transition-colors">

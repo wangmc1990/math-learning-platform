@@ -183,8 +183,8 @@ export default function TopicPage({ params }: TopicPageProps) {
   const calculatedState = getCalculatedState();
   
   return (
-    <div className="min-h-screen bg-slate-50">
-      <header data-sticky-top className="bg-white/90 backdrop-blur-md border-b border-gray-100 lg:sticky lg:top-16 lg:z-40">
+    <div className="min-h-screen">
+      <header data-sticky-top className="glass-header lg:sticky lg:top-16 lg:z-40">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3">
           <nav className="flex flex-wrap items-center gap-x-3 gap-y-1 sm:gap-4">
             <button 
@@ -229,11 +229,11 @@ export default function TopicPage({ params }: TopicPageProps) {
             </div>
 
             <div className="md:col-span-6 lg:col-span-7">
-              <div className="bg-white rounded-lg shadow-sm border border-gray-100 p-3 sm:p-4 xl:p-5">
+              <div className="glass-card p-3 sm:p-4 xl:p-5">
                 {/* 舞台自带标题栏（xxx · 分步演示），这行仅在桌面大屏保留，平板上省出高度给动画 */}
                 <div className="hidden xl:flex flex-wrap items-center justify-between gap-2 mb-4">
                   <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-lg bg-primary-600 flex items-center justify-center">
+                    <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary-500 to-cyan-500 flex items-center justify-center shadow-[0_8px_18px_-10px_rgba(14,165,233,0.8)]">
                       <span className="text-white">◎</span>
                     </div>
                     <div>
@@ -255,7 +255,7 @@ export default function TopicPage({ params }: TopicPageProps) {
           </div>
 
           <div className="relative">
-            <div className="absolute -top-3 left-6 px-3 py-1 bg-white rounded-full border border-gray-200 shadow-sm z-10">
+            <div className="glass-chip absolute -top-3 left-6 px-3 py-1 rounded-full z-10">
               <div className="flex items-center gap-2">
                 <div className="w-2 h-2 bg-primary-500 rounded-full" />
                 <span className="text-xs font-medium text-gray-600">深入学习</span>

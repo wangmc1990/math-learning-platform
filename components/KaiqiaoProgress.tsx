@@ -45,7 +45,7 @@ export default function KaiqiaoStrip() {
 
   return (
     <section aria-label="开窍进度" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-6">
-      <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-4 sm:p-5">
+      <div className="glass-card p-4 sm:p-5">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
           <div className="min-w-0">
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -98,7 +98,7 @@ export function KaiqiaoBoard() {
   const doneList = topics.filter((t) => kaiqiao[t.id]);
 
   return (
-    <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-4 sm:p-5">
+    <div className="glass-card p-4 sm:p-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="text-base font-semibold text-gray-900">开窍进度</h2>

@@ -39,7 +39,7 @@ function LoginInner() {
   if (user) {
     return (
       <div className="max-w-md mx-auto px-4 py-10">
-        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 text-center">
+        <div className="glass-card p-6 text-center">
           <div className="w-14 h-14 mx-auto rounded-full bg-primary-600 text-white text-2xl font-bold flex items-center justify-center">
             {user.nickname.slice(0, 1)}
           </div>
@@ -82,7 +82,7 @@ function LoginInner() {
         </p>
       </div>
 
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-6">
+      <div className="glass-card p-4 sm:p-6">
         <div className="grid grid-cols-2 gap-2 mb-5">
           <button
             type="button"

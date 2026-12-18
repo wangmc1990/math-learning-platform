@@ -53,7 +53,7 @@ export default function ContinueCard() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-6">
-      <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-3.5 sm:p-4 flex items-center justify-between gap-3">
+      <div className="glass-card p-3.5 sm:p-4 flex items-center justify-between gap-3">
         <div className="min-w-0">
           {user && <div className="text-xs text-gray-400">已登录：{user.nickname}</div>}
           {cfg ? (

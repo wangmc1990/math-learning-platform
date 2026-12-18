@@ -493,7 +493,7 @@ function QuestionCard({ q, index, total, isLast, autoRead, tts, onAnswered, onNe
   const canHint = hintCount < hints.length;
 
   return (
-    <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-3.5 sm:p-6">
+    <div className="glass-card p-3.5 sm:p-6">
       {/* 题头 */}
       <div className="flex items-start justify-between gap-2 sm:gap-3 mb-3">
         <div className="flex flex-wrap items-center gap-2">

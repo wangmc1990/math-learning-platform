@@ -26,7 +26,7 @@ export function CheckinStrip() {
   if (!summary) {
     return loading ? (
       <section aria-label="今日打卡" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-6">
-        <div className="h-[86px] rounded-xl border border-gray-100 bg-white shadow-sm animate-pulse" aria-hidden="true" />
+        <div className="glass-card h-[86px] animate-pulse" aria-hidden="true" />
       </section>
     ) : null;
   }
@@ -39,7 +39,7 @@ export function CheckinStrip() {
 
   return (
     <section aria-label="今日打卡" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-6">
-      <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-4 sm:p-5">
+      <div className="glass-card p-4 sm:p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-5">
           <div className="flex items-center gap-3 min-w-0">
             <div
@@ -133,7 +133,7 @@ export function CheckinBoard() {
   const monthGoal = CHECKIN_RULES.goals.streakMonth;
 
   return (
-    <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-4 sm:p-5 space-y-4">
+    <div className="glass-card p-4 sm:p-5 space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="text-base font-semibold text-gray-900">每日打卡 · 星星</h2>

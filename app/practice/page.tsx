@@ -298,8 +298,8 @@ export default function PracticePage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <header className="bg-white border-b border-gray-100">
+    <div className="min-h-screen">
+      <header className="glass-header">
         <div className="max-w-7xl mx-auto px-3 sm:px-4 py-3 sm:py-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 sm:gap-3">
@@ -338,7 +338,7 @@ export default function PracticePage() {
       <main className="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
         <div className="flex gap-6">
           <aside className="hidden lg:block w-[30%] flex-shrink-0">
-            <div className="bg-white rounded-lg shadow-sm border border-gray-100 p-5 sticky top-24">
+            <div className="glass-card p-5 sticky top-24">
               <div className="mb-5">
                 <h3 className="text-sm font-semibold text-gray-700 mb-3">学段</h3>
                 <div className="flex flex-wrap gap-2">
@@ -470,7 +470,7 @@ export default function PracticePage() {
           </aside>
 
           <section className="flex-1 min-w-0">
-            <div className="bg-gradient-to-r from-primary-600 to-primary-700 rounded-xl p-3.5 sm:p-5 text-white mb-4 sm:mb-5">
+            <div className="relative overflow-hidden rounded-2xl p-3.5 sm:p-5 text-white mb-4 sm:mb-5 bg-gradient-to-r from-primary-500 via-primary-600 to-cyan-600 shadow-[0_20px_44px_-24px_rgba(14,165,233,0.75)]">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="w-10 h-10 sm:w-12 sm:h-12 flex-shrink-0 bg-white/10 rounded-lg flex items-center justify-center text-lg sm:text-xl font-bold">
@@ -497,7 +497,7 @@ export default function PracticePage() {
               </div>
             </div>
 
-            <div className="bg-white rounded-lg shadow-sm border border-gray-100 p-3.5 sm:p-5 mb-4 sm:mb-5">
+            <div className="glass-card p-3.5 sm:p-5 mb-4 sm:mb-5">
               <div className="flex flex-col sm:flex-row sm:items-center gap-3">
                 <button
                   onClick={handleGenerateProblem}
@@ -587,7 +587,7 @@ export default function PracticePage() {
             </div>
 
             {problem && (
-              <div className="bg-white rounded-lg shadow-sm border border-gray-100 p-3.5 sm:p-5 mb-4 sm:mb-5">
+              <div className="glass-card p-3.5 sm:p-5 mb-4 sm:mb-5">
                 <div className="flex items-center gap-3 mb-4 flex-wrap">
                   <span className="px-3 py-1.5 bg-primary-50 text-primary-700 text-sm font-semibold rounded-lg">
                     {topic?.name}

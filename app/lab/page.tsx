@@ -48,7 +48,7 @@ export default function LabPage() {
       </div>
       
       <div className="grid md:grid-cols-2 gap-4 sm:gap-6">
-        <div className="bg-white rounded-lg shadow-sm border border-gray-100 p-4 sm:p-6">
+        <div className="glass-card p-4 sm:p-6">
           <h2 className="text-base font-semibold text-gray-900 mb-5">数值控制</h2>
           
           <div className="space-y-5">
@@ -120,7 +120,7 @@ export default function LabPage() {
           </div>
         </div>
         
-        <div className="bg-white rounded-lg shadow-sm border border-gray-100 p-4 sm:p-6">
+        <div className="glass-card p-4 sm:p-6">
           <h2 className="text-base font-semibold text-gray-900 mb-5">可视化结果</h2>
           
           <div className="space-y-5">
