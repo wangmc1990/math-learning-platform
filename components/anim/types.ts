@@ -16,6 +16,8 @@ export interface StoryboardProps {
   step: number;
   /** 进入当前步的缓动进度 0..1（reduced-motion 时恒为 1） */
   progress: number;
+  /** 可选：交互式母题直接改参数（如拖动顶点 P / 滑动图形），未传时退化为只读演示 */
+  onStateChange?: (updates: Partial<MathState>) => void;
 }
 
 export type StoryboardComponent = ComponentType<StoryboardProps>;

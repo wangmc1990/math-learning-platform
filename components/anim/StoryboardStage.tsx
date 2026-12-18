@@ -13,10 +13,12 @@ export function StoryboardStage({
   topicId,
   spec,
   state,
+  onStateChange,
 }: {
   topicId: string;
   spec: StoryboardSpec;
   state: MathState;
+  onStateChange?: (updates: Partial<MathState>) => void;
 }) {
   const scenes = useMemo(() => spec.buildScenes(state), [spec, state]);
   const durations = useMemo(() => scenes.map((s) => s.durationMs), [scenes]);
@@ -45,7 +47,7 @@ export function StoryboardStage({
       issue={issue}
       kaiqiao={isLast && !issue && kaiqiao[topicId] ? { count: done, total: topics.length } : null}
     >
-      <Body state={state} step={step} progress={timeline.progress} />
+      <Body state={state} step={step} progress={timeline.progress} onStateChange={onStateChange} />
     </Stage>
   );
 }

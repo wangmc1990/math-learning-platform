@@ -606,7 +606,7 @@ export const VisualizationEngine = React.memo(function VisualizationEngine({ top
   const renderVisualization = useCallback(() => {
     const storyboard = storyboardRegistry[topic.id];
     if (storyboard) {
-      return <StoryboardStage topicId={topic.id} spec={storyboard} state={state} />;
+      return <StoryboardStage topicId={topic.id} spec={storyboard} state={state} onStateChange={onStateChange} />;
     }
     return <DefaultVisualization topic={topic} state={state} />;
   }, [topic, state, problem, onStateChange]);

@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { P, Txt, appear, fmt } from '../primitives';
 import type { Scene, StoryboardSpec } from '../types';
 import { jSpec, gv, F, EqBoard, Badge, Pt, Seg, Poly, Axes, curvePath, RightMark, AngleMark, type P2 } from './kit';
@@ -323,48 +323,175 @@ const inverseProportion = jSpec({
   },
 });
 
-// ── 拉窗帘模型（等积变形） ───────────────────────────────────
+// ── 拉窗帘模型（等积变形）· 可交互版（P0 试点：孩子自己动手拉） ──────────
+// 按住 P 沿 l₂ 左右拖（或点 l₂ 上任意位置）：底 AB 与高 h 不变 → 面积始终不变。
+// 拖动会留下“拉过的窗帘”残影，松手弹出「面积还是 S」徽章；参数滑块仍可同步。
+const CM_AX = 112;      // A 的 x
+const CM_Y1 = 278;      // l₁ 的 y
+const CM_PX0 = 72;      // pos = 0 时 P 的 x
+const CM_PXS = 37.5;    // 每 1 个 pos 对应的 x（pos 0..10 → x 72..447）
+const cmPx = (pos: number) => Math.max(64, Math.min(456, CM_PX0 + pos * CM_PXS));
+
 const curtainModel = jSpec({
   id: 'curtain-model', title: '拉窗帘模型（等积变形）', icon: '🪟',
-  subtitle: '两平行线间，底边 AB 固定，顶点 P 在另一条平行线上滑动：同底等高，面积不变',
+  subtitle: '底 AB 不动、高 h 不变：P 在 l₂ 上随便滑，△PAB 的面积始终相等',
   scenes: (d) => [
-    { id: 'cm-1', caption: `两条平行线 l₁ ∥ l₂，距离是 ${fmt(d.h)}。底边 AB 在 l₁ 上，AB = ${fmt(d.b)}。`, durationMs: 2800 },
-    { id: 'cm-2', caption: `顶点 P 在 l₂ 上，△PAB 的底是 AB = ${fmt(d.b)}，高就是两平行线间的距离 ${fmt(d.h)}。`, durationMs: 3000 },
-    { id: 'cm-3', caption: `像拉窗帘一样左右滑动 P：底没变，高也没变，所以面积始终不变。`, durationMs: 3000 },
-    { id: 'cm-4', caption: `S△PAB = ½ × ${fmt(d.b)} × ${fmt(d.h)} = ${fmt(d.area)}——同底等高的三角形面积相等。`, formula: `S = ½·AB·h = ${fmt(d.area)}`, durationMs: 3200 },
+    { id: 'cm-1', caption: `两条平行线 l₁ ∥ l₂，距离是 ${fmt(d.h)}。底边 AB 在 l₁ 上，AB = ${fmt(d.b)}。`, durationMs: 2600 },
+    { id: 'cm-2', caption: `顶点 P 在 l₂ 上。△PAB 的底是 AB = ${fmt(d.b)}，高就是两平行线间的距离 ${fmt(d.h)}，所以面积 = ½ × ${fmt(d.b)} × ${fmt(d.h)} = ${fmt(d.area)}。`, durationMs: 3200 },
+    { id: 'cm-3', caption: `动手拉一拉：按住 P 沿 l₂ 左右拖（也可以点 l₂ 上任意位置），像拉窗帘一样——盯住面积，它一直是 ${fmt(d.area)}！`, durationMs: 9000 },
+    { id: 'cm-4', caption: `底不变、高不变，面积就不变：同底等高的三角形面积相等。`, formula: `S△PAB = ½ × ${fmt(d.b)} × ${fmt(d.h)} = ${fmt(d.area)}`, durationMs: 3200 },
   ],
-  Body: ({ d, step, p }) => {
-    const y1 = 270, y2 = 270 - Math.min(140, d.h * 18);
-    const ax = 100, bx = 100 + Math.min(160, d.b * 20);
-    const baseX = Math.min(420, Math.max(70, 90 + d.pos * 24));
-    const moveX = step >= 2 ? 110 + p * 290 : baseX;
-    const pxx = step >= 3 ? 260 : (step === 2 ? moveX : baseX);
-    const A: P2 = [ax, y1], B: P2 = [bx, y1], Pp: P2 = [pxx, y2];
+  Body: ({ d, step, p, onStateChange }) => {
+    const [dragging, setDragging] = useState(false);
+    const [justReleased, setJustReleased] = useState(false);
+    const [drags, setDrags] = useState(0);
+    const ghostsRef = useRef<number[]>([]);
+    const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+    useEffect(() => () => { if (timerRef.current) clearTimeout(timerRef.current); }, []);
+    useEffect(() => { if (step < 2) ghostsRef.current = []; }, [step]);
+
+    const canDrag = !!onStateChange && step >= 1;
+    const gap = Math.min(128, Math.max(34, d.h * 16));
+    const y1 = CM_Y1;
+    const y2 = y1 - gap;
+    const ax = CM_AX;
+    const bx = ax + Math.min(176, d.b * 20);
+    const px = cmPx(d.pos);
+    const A: P2 = [ax, y1];
+    const B: P2 = [bx, y1];
+    const Pp: P2 = [px, y2];
+    const ghosts = ghostsRef.current.filter((g) => Math.abs(g - d.pos) > 0.08);
+    const gxs = ghosts.map(cmPx);
+    const trailLo = gxs.length ? Math.min(...gxs, px) : px;
+    const trailHi = gxs.length ? Math.max(...gxs, px) : px;
+    const hNearRight = px > 396;
+
+    const posFromClientX = (clientX: number, el: Element) => {
+      const svg = el.closest('svg');
+      if (!svg) return d.pos;
+      const r = svg.getBoundingClientRect();
+      if (!r.width) return d.pos;
+      const vx = ((clientX - r.left) / r.width) * 520;
+      return Math.round(Math.max(0, Math.min(10, (vx - CM_PX0) / CM_PXS)) * 20) / 20;
+    };
+
+    const moveTo = (clientX: number, el: Element) => {
+      if (!onStateChange) return;
+      const np = posFromClientX(clientX, el);
+      if (Math.abs(np - d.pos) < 0.001) return;
+      const gh = ghostsRef.current;
+      if (gh.length === 0 || Math.abs(gh[gh.length - 1] - d.pos) > 0.22) gh.push(d.pos);
+      if (gh.length > 24) gh.splice(0, gh.length - 24);
+      onStateChange({ pos: np });
+    };
+
+    const onDown = (e: React.PointerEvent<SVGElement>) => {
+      if (!canDrag) return;
+      const el = e.currentTarget as Element;
+      try { el.setPointerCapture(e.pointerId); } catch { /* noop */ }
+      setDragging(true);
+      setJustReleased(false);
+      ghostsRef.current = [d.pos];
+      moveTo(e.clientX, el);
+    };
+    const onMove = (e: React.PointerEvent<SVGElement>) => {
+      if (!dragging) return;
+      moveTo(e.clientX, e.currentTarget as Element);
+    };
+    const onUp = (e: React.PointerEvent<SVGElement>) => {
+      if (!dragging) return;
+      try { (e.currentTarget as Element).releasePointerCapture(e.pointerId); } catch { /* noop */ }
+      setDragging(false);
+      setDrags((c) => c + 1);
+      setJustReleased(true);
+      if (timerRef.current) clearTimeout(timerRef.current);
+      timerRef.current = setTimeout(() => setJustReleased(false), 1800);
+    };
+    const dragProps = {
+      onPointerDown: onDown,
+      onPointerMove: onMove,
+      onPointerUp: onUp,
+      onPointerCancel: onUp,
+      style: { touchAction: 'none' as const, cursor: canDrag ? (dragging ? 'grabbing' : 'grab') : 'default' },
+    };
+
     return (
       <g>
-        <line x1={40} y1={y1} x2={480} y2={y1} stroke={P.ink} strokeWidth={2.5} />
-        <line x1={40} y1={y2} x2={480} y2={y2} stroke={P.ink} strokeWidth={2.5} />
-        <Txt x={486} y={y1 + 5} size={13} fill={P.muted}>l₁</Txt>
-        <Txt x={486} y={y2 + 5} size={13} fill={P.muted}>l₂</Txt>
-        <g {...o(step, 2, p)}>
-          <Poly pts={[[110, y2], [400, y2], [110, y2 + 3]]} fill="none" stroke={P.muted} w={1} dash="3 3" opacity={0.01} />
-          <Seg a={[110, y2]} b={[110, y1]} color={P.muted} w={1.5} dash="4 4" />
-          <Seg a={[400, y2]} b={[400, y1]} color={P.muted} w={1.5} dash="4 4" />
+        {/* 顶部读数胶囊：底 · 高 · 面积（松手瞬间变绿强调“没变”） */}
+        <g>
+          <rect x={140} y={12} width={240} height={34} rx={17} fill={justReleased ? P.greenSoft : P.primarySoft} />
+          <Txt x={260} y={35} size={15} fill={justReleased ? '#047857' : '#1d4ed8'}>
+            {justReleased ? `✓ 拖完还是 ${F(d.area)}，没变！` : `底 ${F(d.b)} · 高 ${F(d.h)} → 面积 ${F(d.area)}`}
+          </Txt>
         </g>
-        <Poly pts={[A, B, Pp]} fill={P.primarySoft} stroke={P.primary} w={2.5} />
-        <Pt x={A[0]} y={A[1]} label="A" labelDy={18} />
-        <Pt x={B[0]} y={B[1]} label="B" labelDy={18} />
-        <Pt x={Pp[0]} y={Pp[1]} label="P" labelDy={-10} color={P.amber} />
-        <HBracket x1={A[0]} x2={B[0]} y={y1 + 40} label={`AB = ${F(d.b)}`} color={P.primary} size={15} above={false} />
+        {drags > 0 ? (
+          <Txt x={36} y={34} size={13} fill={P.muted} anchor="start">已拉 {drags} 次</Txt>
+        ) : null}
+
+        {/* 平行线 l₁ / l₂ */}
+        <line x1={36} y1={y1} x2={484} y2={y1} stroke={P.ink} strokeWidth={2.5} />
+        <line x1={36} y1={y2} x2={484} y2={y2} stroke={P.ink} strokeWidth={2.5} />
+        <Txt x={492} y={y1 - 6} size={13} fill={P.muted} anchor="end">l₁</Txt>
+        <Txt x={492} y={y2 - 8} size={13} fill={P.muted} anchor="end">l₂</Txt>
+
+        {/* 拉过的轨道（像拉开过的窗帘轨道） */}
+        {step >= 2 && ghosts.length > 0 ? (
+          <line x1={trailLo} y1={y2} x2={trailHi} y2={y2} stroke={P.amber} strokeWidth={9} strokeLinecap="round" opacity={0.24} />
+        ) : null}
+
+        {/* 残影三角形：越旧越淡，像窗帘被拉过留下的褶 */}
+        {step >= 2 ? ghosts.map((g, i) => {
+          const gx = cmPx(g);
+          return (
+            <polygon
+              key={i}
+              points={`${ax},${y1} ${bx},${y1} ${gx},${y2}`}
+              fill={P.primary}
+              opacity={0.03 + 0.09 * ((i + 1) / Math.max(1, ghosts.length))}
+            />
+          );
+        }) : null}
+
+        {/* 当前三角形 */}
+        <Poly pts={[A, B, Pp]} fill={P.primarySoft} stroke={P.primary} w={2.5} opacity={dragging ? 0.95 : 1} />
+
+        {/* 高（虚线 + 直角标记） */}
         <g {...o(step, 1, p)}>
           <line x1={Pp[0]} y1={y2} x2={Pp[0]} y2={y1} stroke={P.amber} strokeWidth={2} strokeDasharray="5 4" />
           <RightMark v={[Pp[0], y1]} p1={Pp} p2={A} size={10} color={P.muted} />
-          <Txt x={Pp[0] + 10} y={(y1 + y2) / 2} size={13} fill={P.amber}>高 {F(d.h)}</Txt>
+          <Txt x={hNearRight ? Pp[0] - 9 : Pp[0] + 9} y={(y1 + y2) / 2 + 5} size={13} fill={P.amber} anchor={hNearRight ? 'end' : 'start'}>
+            高 {F(d.h)}
+          </Txt>
         </g>
+
+        {/* 底边 AB */}
+        <Pt x={A[0]} y={A[1]} label="A" labelDy={20} color={P.ink} />
+        <Pt x={B[0]} y={B[1]} label="B" labelDy={20} color={P.ink} />
+        <HBracket x1={A[0]} x2={B[0]} y={y1 + 26} label={`AB = ${F(d.b)}（固定）`} color={P.primary} size={14} above={false} />
+
+        {/* l₂ 上的拖动带（点/按任意位置把 P 拉过去），在 P 把手下面 */}
+        {canDrag ? (
+          <rect x={36} y={y2 - 38} width={448} height={76} fill="transparent" {...dragProps} />
+        ) : null}
+
+        {/* 可拖动把手 P */}
+        <g {...(canDrag ? dragProps : {})}>
+          {step >= 2 && !dragging ? (
+            <circle className="anim-halo" cx={px} cy={y2} r={17} fill="none" stroke={P.amber} strokeWidth={2.5} />
+          ) : null}
+          {dragging ? <circle cx={px} cy={y2} r={24} fill={P.amber} opacity={0.2} /> : null}
+          <circle cx={px} cy={y2} r={30} fill="transparent" />
+          <circle cx={px} cy={y2} r={8.5} fill={P.amber} stroke="#ffffff" strokeWidth={2.5} />
+          <Txt x={px} y={y2 - 20} size={14} fill="#b45309">
+            {dragging ? '拉着呢…' : step >= 2 ? '按住左右拖 ↔' : 'P'}
+          </Txt>
+        </g>
+
+        {/* 结论步：面积公式 */}
         <g {...o(step, 3, p)}>
-          <Txt x={260} y={y1 + 74} size={18} fill={P.green}>S = ½ × {F(d.b)} × {F(d.h)} = {F(d.area)}（不变）</Txt>
+          <Txt x={260} y={y1 + 74} size={18} fill={P.green}>S = ½ × {F(d.b)} × {F(d.h)} = {F(d.area)}（同底等高，面积相等）</Txt>
         </g>
-        {step < 3 ? <Txt x={360} y={84} size={17} fill={P.green}>面积 = {F(d.area)}</Txt> : null}
       </g>
     );
   },

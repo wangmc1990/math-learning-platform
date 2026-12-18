@@ -4,6 +4,7 @@ import React from 'react';
 import { P, Txt, appear, fmt } from '../primitives';
 import type { Scene, StoryboardSpec } from '../types';
 import { juniorDerive } from '@/lib/junior-defs';
+import type { MathState } from '@/core/mathEngine';
 
 export type D = Record<string, number>;
 export type P2 = [number, number];
@@ -17,7 +18,7 @@ export function jSpec(cfg: {
   icon: string;
   subtitle: string;
   scenes: (d: D) => Scene[];
-  Body: React.FC<{ d: D; step: number; p: number }>;
+  Body: React.FC<{ d: D; step: number; p: number; onStateChange?: (updates: Partial<MathState>) => void }>;
   issue?: (d: D) => string | null;
 }): [string, StoryboardSpec] {
   const Body = cfg.Body;
@@ -26,7 +27,7 @@ export function jSpec(cfg: {
     icon: cfg.icon,
     subtitle: cfg.subtitle,
     buildScenes: (state) => cfg.scenes(juniorDerive(cfg.id, state)),
-    Component: ({ state, step, progress }) => <Body d={juniorDerive(cfg.id, state)} step={step} p={progress} />,
+    Component: ({ state, step, progress, onStateChange }) => <Body d={juniorDerive(cfg.id, state)} step={step} p={progress} onStateChange={onStateChange} />,
     getIssue: cfg.issue ? (state) => cfg.issue!(juniorDerive(cfg.id, state)) : undefined,
   };
   return [cfg.id, spec];
