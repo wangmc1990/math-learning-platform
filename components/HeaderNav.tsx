@@ -73,11 +73,11 @@ export default function HeaderNav() {
 
           <div className="flex items-center gap-2 sm:gap-3">
             {loading ? (
-              <span className="hidden sm:inline-block w-20 h-9 rounded-lg bg-gray-100 animate-pulse" aria-hidden="true" />
+              <span className="hidden md:inline-block w-20 h-9 rounded-lg bg-gray-100 animate-pulse" aria-hidden="true" />
             ) : user ? (
               <Link
                 href="/profile"
-                className="glass-chip hidden sm:flex items-center gap-2 px-3 py-2 text-primary-700 rounded-full hover:bg-white/85 transition-colors font-semibold touch-target focus:outline-none focus:ring-2 focus:ring-primary-500"
+                className="glass-chip hidden md:inline-flex items-center gap-2 px-3 py-2 text-primary-700 rounded-full hover:bg-white/85 transition-colors font-semibold focus:outline-none focus:ring-2 focus:ring-primary-500"
                 aria-label={`我的账号：${user.nickname}`}
               >
                 <span className="w-6 h-6 rounded-full bg-gradient-to-br from-primary-500 to-cyan-500 text-white text-xs font-bold flex items-center justify-center flex-shrink-0">
@@ -88,7 +88,7 @@ export default function HeaderNav() {
             ) : (
               <Link
                 href="/login"
-                className="btn-primary hidden sm:flex items-center gap-2 px-5 py-2.5 rounded-full font-semibold touch-target focus:outline-none focus:ring-2 focus:ring-primary-500"
+                className="btn-primary hidden md:inline-flex items-center gap-2 px-5 py-2.5 rounded-full font-semibold focus:outline-none focus:ring-2 focus:ring-primary-500"
                 aria-label="登录"
               >
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
