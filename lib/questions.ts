@@ -18,7 +18,7 @@ export const SUBJECT_META: Record<
     icon: '🌏',
     badge: 'bg-emerald-100 text-emerald-800',
     card: 'border-emerald-200 hover:border-emerald-400',
-    desc: '人教版 · 读图题、原因分析与乡土地理',
+    desc: '湘教版 · 读图题、原因分析与乡土地理',
   },
   biology: {
     label: '生物',
@@ -78,5 +78,14 @@ export function gradeLabel(g: number | string): string {
   const n = Number(g);
   if (n === 7) return '七年级';
   if (n === 8) return '八年级';
+  if (n === 9) return '九年级';
   return String(g) + '年级';
+}
+
+/** 学期标签：上/下 → 上册/下册；专题类（如 会考）原样显示 */
+export function termLabel(t?: string | null): string {
+  if (!t) return '';
+  if (t === '上') return '上册';
+  if (t === '下') return '下册';
+  return t;
 }

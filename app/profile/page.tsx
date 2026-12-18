@@ -7,6 +7,7 @@ import { useUser } from '@/lib/user';
 import { KaiqiaoBoard } from '@/components/KaiqiaoProgress';
 import { CheckinBoard } from '@/components/DailyCheckin';
 import { SUBJECTS, SUBJECT_META, Subject, subjectLabel, gradeLabel } from '@/lib/questions';
+import { termLabel } from '@/lib/questions';
 import type { LastConfig } from '@/lib/client';
 
 type Overview = {
@@ -45,7 +46,7 @@ function configLabel(c: LastConfig): string {
   const parts: string[] = [];
   if (c.subject) parts.push(subjectLabel(c.subject));
   if (c.grade) parts.push(gradeLabel(c.grade));
-  if (c.term) parts.push(`${c.term}册`);
+  if (c.term) parts.push(termLabel(c.term));
   if (c.unit) parts.push(c.unit);
   parts.push(MODE_LABEL[c.mode || 'random'] || '练习');
   parts.push(`${c.count || 10} 题`);
@@ -400,7 +401,7 @@ export default function ProfilePage() {
                 <div className="min-w-0">
                   <div className="text-sm text-gray-800 break-anywhere">
                     {subjectLabel(w.subject)} {gradeLabel(w.grade)}
-                    {w.term}册 · {w.unit}
+                    {termLabel(w.term)} · {w.unit}
                   </div>
                   <div className="text-xs text-red-600 mt-0.5">
                     正确率 {w.accuracy}%（做过 {w.total} 题）
@@ -448,7 +449,7 @@ export default function ProfilePage() {
                   <div className="text-sm text-gray-800 break-anywhere">
                     {r.module === 'math'
                       ? `数学 AI · ${r.unit}`
-                      : `${subjectLabel(r.subject)}${r.grade ? ' ' + gradeLabel(r.grade) + (r.term || '') + '册' : ''} · ${r.unit}`}
+                      : `${subjectLabel(r.subject)}${r.grade ? ' ' + gradeLabel(r.grade) + termLabel(r.term) : ''} · ${r.unit}`}
                   </div>
                   {r.stem && <div className="text-xs text-gray-500 mt-0.5 break-anywhere line-clamp-2">{r.stem}</div>}
                 </div>

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { SUBJECTS, SUBJECT_META, Subject } from '@/lib/questions';
+import { SUBJECTS, SUBJECT_META, Subject, termLabel } from '@/lib/questions';
 import { readFavorites, readWrong } from '@/lib/client';
 import { useUser } from '@/lib/user';
 
@@ -150,7 +150,7 @@ export default function SubjectsPage() {
                   : 'bg-gray-50 text-gray-600 hover:bg-gray-100'
               }`}
             >
-              {g === 7 ? '七年级' : g === 8 ? '八年级' : `${g}年级`}
+              {g === 7 ? '七年级' : g === 8 ? '八年级' : g === 9 ? '九年级' : `${g}年级`}
             </button>
           ))}
         </div>
@@ -169,7 +169,7 @@ export default function SubjectsPage() {
                   : 'bg-gray-50 text-gray-600 hover:bg-gray-100'
               }`}
             >
-              {t}册
+              {termLabel(t)}
             </button>
           ))}
           {termInfo && (

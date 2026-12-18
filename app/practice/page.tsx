@@ -366,7 +366,7 @@ function FilterControls(p: FilterProps) {
 
       {p.bookOptions.length > 0 && (
         <div>
-          <div className="text-[11px] font-semibold text-gray-400 tracking-wide mb-1.5">北师大版册次（初中）</div>
+          <div className="text-[11px] font-semibold text-gray-400 tracking-wide mb-1.5">册次（北师大版）</div>
           <div className={chipRow}>
             <button
               type="button"

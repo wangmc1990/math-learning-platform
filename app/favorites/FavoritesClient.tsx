@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { SUBJECT_META, Subject, subjectLabel, gradeLabel } from '@/lib/questions';
+import { termLabel } from '@/lib/questions';
 import { useUser } from '@/lib/user';
 import {
   clearWrong,
@@ -192,7 +193,7 @@ export default function FavoritesClient() {
                   {sm?.icon} {subjectLabel(item.subject)}
                 </span>
                 <span className="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">
-                  {gradeLabel(item.grade)}{item.term}册
+                  {gradeLabel(item.grade)}{termLabel(item.term)}
                 </span>
                 <span className="text-xs px-2 py-0.5 rounded-full bg-primary-50 text-primary-700">
                   {item.type === 'single' ? '选择题' : '问答题'}

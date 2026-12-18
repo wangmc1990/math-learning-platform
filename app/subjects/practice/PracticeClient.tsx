@@ -12,6 +12,7 @@ import {
   questionToSpeech,
   subjectLabel,
   gradeLabel,
+  termLabel,
 } from '@/lib/questions';
 import {
   addWrong,
@@ -282,7 +283,7 @@ export default function PracticeClient() {
   const titleParts: string[] = [];
   if (config?.subject) titleParts.push(subjectLabel(config.subject));
   if (config?.grade) titleParts.push(gradeLabel(config.grade));
-  if (config?.term) titleParts.push(`${config.term}册`);
+  if (config?.term) titleParts.push(termLabel(config.term));
 
   const wrongQuestions = useMemo(
     () => questions.filter((q) => results[q.id] === false),
@@ -414,7 +415,7 @@ export default function PracticeClient() {
                 {wrongQuestions.map((q) => (
                   <li key={q.id} className="text-sm text-gray-700 bg-red-50 border border-red-100 rounded-lg px-3 py-2">
                     <span className="text-xs text-gray-500 mr-1">
-                      {subjectLabel(q.subject)} {gradeLabel(q.grade)}{q.term} · {q.type === 'single' ? '选择' : '问答'}
+                      {subjectLabel(q.subject)} {gradeLabel(q.grade)}{termLabel(q.term)} · {q.type === 'single' ? '选择' : '问答'}
                     </span>
                     {q.stem}
                   </li>
@@ -501,7 +502,7 @@ function QuestionCard({ q, index, total, isLast, autoRead, tts, onAnswered, onNe
             {sm.icon} {sm.label}
           </span>
           <span className="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">
-            {gradeLabel(q.grade)}{q.term}册
+            {gradeLabel(q.grade)}{termLabel(q.term)}
           </span>
           <span className="text-xs px-2 py-0.5 rounded-full bg-primary-50 text-primary-700">
             {q.type === 'single' ? '选择题' : '问答题'}

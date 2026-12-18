@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useUser } from '@/lib/user';
+import { termLabel } from '@/lib/questions';
 import { CHECKIN_RULES, type FamilyChild, type Reward } from '@/lib/checkin-types';
 
 type Overview = { children: FamilyChild[]; rewards: Reward[]; today: string };
@@ -567,7 +568,7 @@ function ChildCard({
             {c.weakUnits.map((w) => (
               <li key={`${w.subject}|${w.grade}|${w.term}|${w.unit}`} className="flex items-center justify-between gap-2 text-gray-700">
                 <span className="min-w-0 break-anywhere">
-                  {subjectName(w.subject)} · {w.grade}年级{w.term}册 · {w.unit}
+                  {subjectName(w.subject)} · {w.grade}年级{termLabel(w.term)} · {w.unit}
                 </span>
                 <span className="flex-shrink-0 text-xs font-semibold text-red-500 tabular-nums">
                   {w.accuracy}% ({w.correct}/{w.total})
