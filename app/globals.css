@@ -388,6 +388,26 @@ body { overflow-x: hidden; -webkit-tap-highlight-color: rgba(14, 165, 233, 0.12)
     font-size: 9px;
   }
 }
+/* ===== 母题目录条目（首页 册次 → 章节 分组） ===== */
+.topic-row {
+  background: rgba(255, 255, 255, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s var(--ease-out-soft), box-shadow 0.2s ease;
+}
+.topic-row:hover {
+  background: rgba(255, 255, 255, 0.88);
+  border-color: rgba(14, 165, 233, 0.32);
+  transform: translateY(-1px);
+  box-shadow: 0 12px 24px -20px rgba(11, 18, 32, 0.4);
+}
+
+/* ===== 知识星座：点亮的星轻轻闪烁 ===== */
+@keyframes starTwinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.62; }
+}
+.constellation-star { animation: starTwinkle 4.2s ease-in-out infinite; }
+
 .kaiqiao-stamp {
   display: inline-flex;
   flex-shrink: 0;

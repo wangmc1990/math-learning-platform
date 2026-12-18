@@ -61,7 +61,7 @@ export function buildFamilyOverview(parentId: string): {
     let juniorTotal = 0;
     for (const t of topics) {
       if (kq[t.id]) kaiqiaoCount += 1;
-      if (t.book) {
+      if (t.grade.some((g) => g >= 7)) {
         juniorTotal += 1;
         if (kq[t.id]) juniorKaiqiaoCount += 1;
       }

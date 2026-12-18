@@ -8,6 +8,7 @@ import { juniorDefMap } from '@/lib/junior-defs';
 import { primaryDefMap } from '@/lib/primary-defs';
 import { MathState } from '@/core/mathEngine';
 import { smartFormatNumber } from '@/core/formatter';
+import { bookByCode, bookOrdinal } from '@/lib/curriculum';
 
 /** 题目短哈希：同一道生成题（题干 + 答案相同）得到同一个 id，用来避免同一题重复计打卡 */
 function shortHash(str: string): string {
@@ -26,14 +27,7 @@ const gradeLabels: Record<number, string> = {
   9: '九年级',
 };
 
-const bookLabels: Record<string, string> = {
-  '7a': '七上',
-  '7b': '七下',
-  '8a': '八上',
-  '8b': '八下',
-  '9a': '九上',
-  '9b': '九下',
-};
+const bookShort = (code?: string | null) => (code ? bookByCode(code)?.short ?? code : '');
 const bookOrder = ['7a', '7b', '8a', '8b', '9a', '9b'];
 const allGrades = [3, 4, 5, 6, 7, 8, 9];
 
@@ -125,8 +119,7 @@ function answerKeysOf(topicId: string, problem: Problem): string[] {
 
 function topicSortKey(t: Topic): [number, number] {
   const grade = Math.min(...t.grade);
-  const b = t.book ? bookOrder.indexOf(t.book) + 7 : grade;
-  return [grade, b];
+  return [grade, bookOrdinal(t.book)];
 }
 
 const sortedTopics = [...topics].sort((a, b) => {
@@ -265,7 +258,7 @@ function TopicRow({
         <span className="block font-semibold text-[15px] leading-snug truncate">{t.name}</span>
         <span className={`block text-[11px] mt-0.5 truncate ${active ? 'text-white/75' : 'text-gray-500'}`}>
           {t.grade.map((g) => gradeLabels[g]).join(' ')}
-          {t.book ? ` · ${bookLabels[t.book]}` : ''}
+          {t.book ? ` · ${bookShort(t.book)}` : ''}
           {t.category ? ` · ${t.category}` : ''}
         </span>
       </span>
@@ -391,7 +384,7 @@ function FilterControls(p: FilterProps) {
                 aria-pressed={p.selectedBook === b}
                 className={`${chip} ${p.selectedBook === b ? activeChip : idleChip}`}
               >
-                {bookLabels[b]}
+                {bookShort(b)}
               </button>
             ))}
           </div>
@@ -476,7 +469,7 @@ export default function PracticePage() {
         t.category || '',
         t.description || '',
         t.grade.map((g) => gradeLabels[g]).join(' '),
-        t.book ? bookLabels[t.book] : '',
+        t.book ? bookShort(t.book) : '',
       ]
         .join(' ')
         .toLowerCase();
@@ -718,7 +711,7 @@ export default function PracticePage() {
                   <span className="block text-[15px] font-bold text-gray-900 truncate">{topic?.name}</span>
                   <span className="block text-[11px] text-gray-500 truncate">
                     {topic?.grade.map((g) => gradeLabels[g]).join(' ')}
-                    {topic?.book ? ` · ${bookLabels[topic.book]}` : ''}
+                    {topic?.book ? ` · ${bookShort(topic.book)}` : ''}
                     {topic?.category ? ` · ${topic.category}` : ''}
                   </span>
                 </span>
@@ -749,7 +742,7 @@ export default function PracticePage() {
                     <span className="px-2.5 py-1 bg-white/15 rounded-full text-xs font-medium">{topic.category}</span>
                   )}
                   {topic?.book && (
-                    <span className="px-2.5 py-1 bg-white/15 rounded-full text-xs font-medium">北师大版 {bookLabels[topic.book]}</span>
+                    <span className="px-2.5 py-1 bg-white/15 rounded-full text-xs font-medium">{bookByCode(topic.book)?.edition} {bookShort(topic.book)}</span>
                   )}
                   {topic?.grade.map((g) => (
                     <span key={g} className="px-2.5 py-1 bg-white/15 rounded-full text-xs font-medium">

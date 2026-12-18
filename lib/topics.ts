@@ -30,6 +30,7 @@ export type Topic = {
 // 初中母题（北师大版六三制，97 个）来自 lib/junior-defs.ts
 import { juniorDefs } from './junior-defs';
 import { primaryDefs } from './primary-defs';
+import { PRIMARY_CURRICULUM, primaryChapterName, bookByCode } from './curriculum';
 
 const juniorTopics: Topic[] = juniorDefs.map((d) => ({
   id: d.id,
@@ -918,6 +919,18 @@ export const topics: Topic[] = [
 topics.push(...juniorTopics);
 // 追加上面新增的 39 个小学母题
 topics.push(...primaryTopics);
+
+// 小学 76 个母题统一补上 册次 / 章节，并把年级收敛为「主年级」单值（见 lib/curriculum.ts）
+for (const t of topics) {
+  if (t.book && t.chapter) continue;
+  const c = PRIMARY_CURRICULUM[t.id];
+  if (!c) continue;
+  const [book, unit] = c;
+  t.book = book;
+  t.chapter = primaryChapterName(book, unit);
+  const info = bookByCode(book);
+  if (info) t.grade = [info.grade];
+}
 
 export function getTopicById(id: string): Topic | undefined {
   return topics.find((topic) => topic.id === id);
