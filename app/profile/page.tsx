@@ -122,9 +122,7 @@ export default function ProfilePage() {
           </div>
           <h1 className="mt-3 text-lg font-bold text-gray-900">登录后查看你的学习进度</h1>
           <p className="text-sm text-gray-500 mt-2 leading-relaxed">
-            登录一个账号，综合学科和数学练习的做题记录、收藏、错题都会汇总在这里，
-            <br className="hidden sm:inline" />
-            手机、平板、电脑自动同步。
+            登录后，做题记录、收藏、错题都在这里。
           </p>
           <div className="mt-5 flex flex-col gap-2.5">
             <Link

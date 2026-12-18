@@ -95,15 +95,7 @@ export default function SubjectsPage() {
 
   return (
     <div className="max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-8">
-      <div className="mb-6">
-        <h1 className="text-xl sm:text-2xl font-bold text-gray-900">综合学科</h1>
-        <p className="text-gray-500 mt-1">
-          历史 · 地理 · 生物 ｜ 七、八年级 ｜ 全国常考题型 + 热点情境
-        </p>
-        <p className="text-gray-500 text-sm mt-1">
-          选择题为主、穿插问答题；每题带提示、分步解析与语音朗读，答错可重选一次。
-        </p>
-      </div>
+      <h1 className="sr-only">综合学科</h1>
 
       {/* 学科切换 */}
       <div className="grid grid-cols-3 gap-2 sm:gap-4 mb-4 sm:mb-6">
@@ -130,7 +122,6 @@ export default function SubjectsPage() {
                 </div>
                 <span className={`text-[11px] sm:text-xs px-1.5 sm:px-2 py-0.5 rounded-full ${sm.badge}`}>{total} 题</span>
               </div>
-              <p className="hidden sm:block text-xs text-gray-500 mt-2">{sm.desc}</p>
             </button>
           );
         })}
@@ -182,9 +173,9 @@ export default function SubjectsPage() {
             </button>
           ))}
           {termInfo && (
-            <span className="text-xs sm:text-sm text-gray-500 w-full sm:w-auto sm:ml-auto">
-              本册共 {termInfo.total} 题（选择 {units.reduce((a, u) => a + u.single, 0)} · 问答{' '}
-              {units.reduce((a, u) => a + u.short, 0)}）
+            <span className="text-xs sm:text-sm text-gray-500 w-full sm:w-auto sm:ml-auto tabular-nums">
+              {termInfo.total} 题 · 选择 {units.reduce((a, u) => a + u.single, 0)} · 问答{' '}
+              {units.reduce((a, u) => a + u.short, 0)}
             </span>
           )}
         </div>
@@ -195,10 +186,7 @@ export default function SubjectsPage() {
         <div className="rounded-2xl bg-gradient-to-r from-primary-500 via-primary-600 to-cyan-600 text-white p-4 sm:p-5 mb-4 sm:mb-6 shadow-[0_22px_48px_-24px_rgba(14,165,233,0.75)]">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-              <div className="font-semibold text-base sm:text-lg">随机练一组（10 题）</div>
-              <div className="text-sm text-white/80 mt-1">
-                做完自动出下一组，可循环；选择题为主，混合少量问答题。
-              </div>
+              <div className="font-semibold text-base sm:text-lg">随机练 10 题</div>
             </div>
             <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
               <Link
@@ -234,21 +222,17 @@ export default function SubjectsPage() {
       )}
 
       {/* 收藏 / 错题 */}
-      {user ? (
-        <div className="mb-3 text-xs text-gray-500 flex items-center justify-between gap-2">
-          <span>已登录「{user.nickname}」：收藏、错题和学习进度会自动同步到账号。</span>
-          <Link href="/profile" className="flex-shrink-0 text-primary-600 hover:underline">
+      <div className="mb-3 text-xs flex items-center justify-end">
+        {user ? (
+          <Link href="/profile" className="text-primary-600 hover:underline">
             学习进度 →
           </Link>
-        </div>
-      ) : (
-        <div className="mb-3 text-xs text-gray-500 flex items-center justify-between gap-2">
-          <span>尚未登录：做题记录只保存在这台设备上。</span>
-          <Link href="/login?next=/subjects" className="flex-shrink-0 text-primary-600 hover:underline">
+        ) : (
+          <Link href="/login?next=/subjects" className="text-primary-600 hover:underline">
             登录同步 →
           </Link>
-        </div>
-      )}
+        )}
+      </div>
       <div className="grid grid-cols-2 gap-3 sm:gap-4 mb-4 sm:mb-6">
         <Link
           href={favCount > 0 ? `/subjects/practice?mode=fav&subject=${subject}&count=50` : '/favorites'}
@@ -272,7 +256,7 @@ export default function SubjectsPage() {
       <h2 className="text-lg font-semibold text-gray-900 mb-3">按单元练习</h2>
       {units.length === 0 && !loadError && (
         <div className="bg-white rounded-xl border border-gray-100 p-6 text-center text-gray-500">
-          这个组合暂时还没有题目，更多题目正在补充中。
+          暂无题目
         </div>
       )}
       <div className="space-y-3">
@@ -320,10 +304,6 @@ export default function SubjectsPage() {
         ))}
       </div>
 
-      <div className="mt-8 text-sm text-gray-500">
-        题目按近年全国各省市中考 / 期末的常考题型结构编写（改编原创），并穿插当下热点情境，标注于每题解析中。
-        更多单元与年级的题目会陆续补充。
-      </div>
     </div>
   );
 }

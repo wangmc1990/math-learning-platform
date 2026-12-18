@@ -832,7 +832,7 @@ export default function PracticePage() {
                   </svg>
                   <span className="font-semibold">{analysis ? '已提交' : '提交答案'}</span>
                 </button>
-                <p className="mt-2 text-center text-[11px] text-gray-400">提交后 3 秒自动出下一题 · 也可以点右上角「换一题」跳过</p>
+                <p className="mt-2 text-center text-[11px] text-gray-400">3 秒后自动下一题</p>
               </div>
             )}
 
@@ -900,8 +900,8 @@ export default function PracticePage() {
 
             {!problem && !analysis && (
               <div className="glass-card p-10 text-center">
-                <h3 className="text-base font-semibold text-gray-700 mb-2">准备好开始练习了吗？</h3>
-                <p className="text-sm text-gray-500">选择一个母题，系统会自动生成一道题。</p>
+                <h3 className="text-base font-semibold text-gray-700 mb-2">选一个母题开始</h3>
+                
               </div>
             )}
           </section>
@@ -923,7 +923,7 @@ export default function PracticePage() {
               <div>
                 <h2 className="text-base font-bold text-gray-900">选择母题</h2>
                 <p className="text-[11px] text-gray-500">
-                  共 {filteredTopics.length} 个 · 点一下就开始出题
+                  共 {filteredTopics.length} 个
                 </p>
               </div>
               <button

@@ -8,7 +8,7 @@ import { CheckinOverlay } from '@/components/DailyCheckin';
 
 export const metadata: Metadata = {
   title: '开窍 · 数学母题交互学习系统',
-  description: '开窍：小学到初中的数学母题交互学习平台，先看懂为什么，再去做题',
+  description: '开窍：看懂就开窍',
 };
 
 export const viewport: Viewport = {
@@ -46,7 +46,6 @@ export default function RootLayout({
                   <img src="/brand/logo-tile.png" alt="" width={32} height={32} className="w-8 h-8 rounded-lg shadow-sm" />
                   <span className="font-bold text-gray-900 tracking-tight">开窍</span>
                 </div>
-                <p className="text-sm text-gray-500 text-center">小学数学 · 初中数学母题交互学习系统 —— 看懂了就开窍</p>
               </div>
             </div>
           </footer>

@@ -78,7 +78,7 @@ function LoginInner() {
       <div className="text-center mb-5">
         <h1 className="text-xl sm:text-2xl font-bold text-gray-900">MathLab 账号</h1>
         <p className="text-sm text-gray-500 mt-1.5">
-          登录后，学习进度、收藏和错题会存到账号里，手机、平板、电脑自动同步。
+          手机、平板、电脑同步学习记录
         </p>
       </div>
 
@@ -160,8 +160,8 @@ function LoginInner() {
               </div>
               <p className="text-xs text-gray-400 mt-1.5">
                 {role === 'parent'
-                  ? '注册后自动开通「家长看板」，用孩子给的 6 位绑定码绑定孩子。'
-                  : '学生账号无法打开家长看板；可在「我的」页生成绑定码让家长绑定你。'}
+                  ? '注册后自动开通家长看板。'
+                  : '学生账号在「我的」生成绑定码，让家长绑定。'}
               </p>
             </div>
           )}
@@ -219,7 +219,7 @@ function LoginInner() {
 
         <p className="text-xs text-gray-400 mt-4 leading-relaxed">
           {mode === 'register'
-            ? '用户名只能包含字母、数字和下划线（3-20 位）。密码只保存加盐哈希，我们看不到你的密码。'
+            ? '用户名 3–20 位，仅字母 / 数字 / 下划线。'
             : '忘了密码暂时无法自助找回，请找家长在服务器上重置。'}
         </p>
       </div>

@@ -1,190 +1,113 @@
-"use client";
+'use client';
 
-import { useState } from 'react';
-import gsap from 'gsap';
+import { useEffect, useState } from 'react';
+import type { ComponentType } from 'react';
+import TimesTables from '@/components/lab/TimesTables';
+import PiRain from '@/components/lab/PiRain';
+import FourierWave from '@/components/lab/FourierWave';
+import DoublePendulum from '@/components/lab/DoublePendulum';
+import PrimeSpiral from '@/components/lab/PrimeSpiral';
+import Collatz from '@/components/lab/Collatz';
+import FractalTree from '@/components/lab/FractalTree';
+
+type ExpId = 'times' | 'pi' | 'wave' | 'pendulum' | 'primes' | 'collatz' | 'tree';
+
+const EXPS: { id: ExpId; name: string; char: string; hint: string; Comp: ComponentType }[] = [
+  { id: 'times', name: '乘法星图', char: '乘', hint: '圆上连线，k = 2 画出心形线', Comp: TimesTables },
+  { id: 'pi', name: 'π 雨', char: 'π', hint: '圆里下雨，数出圆周率', Comp: PiRain },
+  { id: 'wave', name: '圆画方波', char: '波', hint: '一串旋转的圆，画成方波', Comp: FourierWave },
+  { id: 'pendulum', name: '混沌双摆', char: '摆', hint: '只差 0.001 弧度，很快各走各的', Comp: DoublePendulum },
+  { id: 'primes', name: '素数螺旋', char: '素', hint: '素数排成螺旋，斜线自己冒出来', Comp: PrimeSpiral },
+  { id: 'collatz', name: '冰雹数', char: '雹', hint: '27 要跳 111 步才回到 1', Comp: Collatz },
+  { id: 'tree', name: '分形树', char: '树', hint: '一根树枝，长成一片森林', Comp: FractalTree },
+];
 
 export default function LabPage() {
-  const [number1, setNumber1] = useState(20);
-  const [number2, setNumber2] = useState(15);
-  const [operation, setOperation] = useState<'add' | 'subtract' | 'multiply'>('add');
-  const [showAnimation, setShowAnimation] = useState(false);
-  const [result, setResult] = useState(0);
+  const [active, setActive] = useState<ExpId>('times');
 
-  const calculateResult = () => {
-    switch (operation) {
-      case 'add':
-        return number1 + number2;
-      case 'subtract':
-        return number1 - number2;
-      case 'multiply':
-        return number1 * number2;
-      default:
-        return 0;
+  useEffect(() => {
+    try {
+      const q = new URLSearchParams(window.location.search).get('e');
+      if (q && EXPS.some((e) => e.id === q)) setActive(q as ExpId);
+    } catch {
+      /* ignore */
+    }
+  }, []);
+
+  const pick = (id: ExpId) => {
+    setActive(id);
+    try {
+      const u = new URL(window.location.href);
+      u.searchParams.set('e', id);
+      window.history.replaceState(null, '', u.toString());
+    } catch {
+      /* ignore */
     }
   };
 
-  const handleAnimate = () => {
-    setShowAnimation(true);
-    const newResult = calculateResult();
-    
-    gsap.to('.result-value', {
-      scale: 1.5,
-      color: '#0ea5e9',
-      duration: 0.3,
-      yoyo: true,
-      repeat: 1,
-      onComplete: () => {
-        setResult(newResult);
-        setShowAnimation(false);
-      },
-    });
-  };
+  const cur = EXPS.find((e) => e.id === active) || EXPS[0];
+  const Cur = cur.Comp;
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-8 animate-fade-in">
-      <div className="text-center mb-6 sm:mb-8">
-        <h1 className="text-2xl sm:text-3xl font-bold text-surface-800 mb-2">数学实验室</h1>
-        <p className="text-surface-600">自由探索数学运算，观察数值变化带来的影响</p>
-      </div>
-      
-      <div className="grid md:grid-cols-2 gap-4 sm:gap-6">
-        <div className="glass-card p-4 sm:p-6">
-          <h2 className="text-base font-semibold text-gray-900 mb-5">数值控制</h2>
-          
-          <div className="space-y-5">
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <label className="text-sm font-medium text-gray-600">数值 A</label>
-                <span className="font-mono text-primary-600 font-bold">{number1}</span>
-              </div>
-              <input
-                type="range"
-                min="1"
-                max="100"
-                value={number1}
-                onChange={(e) => setNumber1(Number(e.target.value))}
-                className="w-full"
-              />
-            </div>
-            
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <label className="text-sm font-medium text-gray-600">数值 B</label>
-                <span className="font-mono text-accent-600 font-bold">{number2}</span>
-              </div>
-              <input
-                type="range"
-                min="1"
-                max="100"
-                value={number2}
-                onChange={(e) => setNumber2(Number(e.target.value))}
-                className="w-full"
-              />
-            </div>
-            
-            <div>
-              <label className="text-sm font-medium text-gray-600 mb-3 block">运算类型</label>
-              <div className="flex gap-2">
-                <button
-                  onClick={() => setOperation('add')}
-                  className={`flex-1 py-2 rounded-lg font-medium transition-all ${
-                    operation === 'add'
-                      ? 'bg-primary-600 text-white'
-                      : 'bg-gray-50 text-gray-600 hover:bg-gray-100'
+    <div className="max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-8">
+      <h1 className="text-xl sm:text-2xl font-bold text-gray-900 mb-3 sm:mb-5">数学实验室</h1>
+
+      <div className="lg:grid lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-5 lg:items-start">
+        {/* 实验切换：手机横向滚动，桌面左侧竖排 */}
+        <nav
+          aria-label="选择实验"
+          className="flex gap-2 overflow-x-auto no-scrollbar -mx-3 px-3 pb-1 mb-2 sm:mx-0 sm:px-0 lg:mb-0 lg:flex-col lg:gap-1.5 lg:overflow-visible lg:sticky lg:top-20"
+        >
+          {EXPS.map((e) => {
+            const on = e.id === active;
+            return (
+              <button
+                key={e.id}
+                type="button"
+                onClick={() => pick(e.id)}
+                aria-pressed={on}
+                className={`flex-shrink-0 lg:w-full flex items-center gap-2.5 min-h-[44px] px-2.5 py-2 rounded-2xl lg:rounded-xl border text-left transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 ${
+                  on
+                    ? 'bg-gradient-to-r from-primary-500 to-cyan-500 text-white border-transparent shadow-[0_12px_26px_-16px_rgba(14,165,233,0.8)]'
+                    : 'glass-chip text-gray-700 hover:bg-white/85'
+                }`}
+              >
+                <span
+                  className={`w-7 h-7 rounded-lg flex items-center justify-center text-[13px] font-bold flex-shrink-0 ${
+                    on
+                      ? 'bg-white/25 text-white'
+                      : 'bg-gradient-to-br from-primary-500 to-cyan-500 text-white'
                   }`}
+                  aria-hidden="true"
                 >
-                  + 加法
-                </button>
-                <button
-                  onClick={() => setOperation('subtract')}
-                  className={`flex-1 py-2 rounded-lg font-medium transition-all ${
-                    operation === 'subtract'
-                      ? 'bg-primary-600 text-white'
-                      : 'bg-gray-50 text-gray-600 hover:bg-gray-100'
-                  }`}
-                >
-                  - 减法
-                </button>
-                <button
-                  onClick={() => setOperation('multiply')}
-                  className={`flex-1 py-2 rounded-lg font-medium transition-all ${
-                    operation === 'multiply'
-                      ? 'bg-primary-600 text-white'
-                      : 'bg-gray-50 text-gray-600 hover:bg-gray-100'
-                  }`}
-                >
-                  × 乘法
-                </button>
-              </div>
-            </div>
+                  {e.char}
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-sm font-semibold whitespace-nowrap leading-tight">
+                    {e.name}
+                  </span>
+                  <span
+                    className={`hidden lg:block text-[11px] truncate mt-0.5 ${
+                      on ? 'text-white/80' : 'text-gray-500'
+                    }`}
+                  >
+                    {e.hint}
+                  </span>
+                </span>
+              </button>
+            );
+          })}
+        </nav>
+
+        <section className="glass-card overflow-hidden">
+          <div className="flex items-center justify-between gap-3 px-4 sm:px-5 py-3 border-b border-white/60">
+            <h2 className="text-sm sm:text-base font-bold text-gray-900 whitespace-nowrap">
+              {cur.name}
+            </h2>
+            <span className="text-[11px] sm:text-xs text-gray-500 truncate">{cur.hint}</span>
           </div>
-        </div>
-        
-        <div className="glass-card p-4 sm:p-6">
-          <h2 className="text-base font-semibold text-gray-900 mb-5">可视化结果</h2>
-          
-          <div className="space-y-5">
-            <div className="flex items-center justify-center gap-4 py-8">
-              <div className="text-center">
-                <div
-                  className="w-16 h-16 bg-primary-600 rounded-lg flex items-center justify-center text-white text-xl font-bold mb-2"
-                  style={{
-                    transform: showAnimation ? 'scale(1.1)' : 'scale(1)',
-                    transition: 'transform 0.3s ease',
-                  }}
-                >
-                  {number1}
-                </div>
-                <span className="text-sm text-gray-500">A</span>
-              </div>
-              
-              <div className="text-2xl font-bold text-gray-400">
-                {operation === 'add' ? '+' : operation === 'subtract' ? '-' : '×'}
-              </div>
-              
-              <div className="text-center">
-                <div
-                  className="w-16 h-16 bg-accent-600 rounded-lg flex items-center justify-center text-white text-xl font-bold mb-2"
-                  style={{
-                    transform: showAnimation ? 'scale(1.1)' : 'scale(1)',
-                    transition: 'transform 0.3s ease',
-                  }}
-                >
-                  {number2}
-                </div>
-                <span className="text-sm text-gray-500">B</span>
-              </div>
-              
-              <div className="text-2xl font-bold text-gray-400">=</div>
-              
-              <div className="text-center">
-                <div className="w-20 h-20 bg-green-600 rounded-lg flex items-center justify-center text-white text-2xl font-bold mb-2 result-value">
-                  {result}
-                </div>
-                <span className="text-sm text-gray-500">结果</span>
-              </div>
-            </div>
-            
-            <button
-              onClick={handleAnimate}
-              disabled={showAnimation}
-              className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-all disabled:opacity-50"
-            >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-              执行运算
-            </button>
-          </div>
-        </div>
-      </div>
-      
-      <div className="mt-6 bg-gray-50 rounded-lg p-5">
-        <h3 className="text-base font-semibold text-gray-900 mb-3">运算表达式</h3>
-        <div className="font-mono text-lg text-gray-700">
-          {number1} {operation === 'add' ? '+' : operation === 'subtract' ? '-' : '×'} {number2} = <span className="text-green-600 font-bold">{calculateResult()}</span>
-        </div>
+          <Cur key={cur.id} />
+        </section>
       </div>
     </div>
   );

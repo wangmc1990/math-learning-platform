@@ -77,9 +77,7 @@ export default function FavoritesClient() {
         </Link>
         <h1 className="text-xl sm:text-2xl font-bold text-gray-900 mt-1">收藏与错题</h1>
         <p className="text-gray-500 text-sm mt-1">
-          {user
-            ? `已登录「${user.nickname}」：收藏和错题存在账号里，手机、平板、电脑自动同步。`
-            : '收藏和错题目前保存在这台设备上，登录账号后可跨设备同步。'}
+          {user ? `已登录：${user.nickname}` : '登录后跨设备同步'}
         </p>
         {!user && (
           <Link href="/login?next=/favorites" className="inline-block mt-2 text-sm text-primary-600 hover:underline">

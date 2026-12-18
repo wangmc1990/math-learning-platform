@@ -164,20 +164,10 @@ export default function HomePage() {
       <section className="relative overflow-hidden">
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-14 md:pt-20 pb-6 sm:pb-10">
           <div className="text-center">
-            <div className="glass-chip inline-flex items-center gap-2 px-4 py-1.5 sm:py-2 rounded-full mb-5 sm:mb-7">
-              <span className="w-1.5 h-1.5 rounded-full bg-gradient-to-r from-primary-500 to-cyan-500" />
-              <span className="text-gray-600 text-[13px] sm:text-sm font-semibold tracking-wide">小学 · 初中数学母题交互学习平台</span>
-            </div>
-
             <h1 className="text-[32px] sm:text-5xl md:text-6xl font-extrabold text-gray-900 mb-4 sm:mb-5 leading-[1.14] tracking-tight">
               <span className="block">看懂一道母题，</span>
               <span className="block mt-1.5 bg-gradient-to-r from-primary-500 via-primary-400 to-cyan-500 bg-clip-text text-transparent">就开了一窍</span>
             </h1>
-
-            <p className="text-[15px] sm:text-base md:text-lg text-gray-600 max-w-2xl mx-auto mb-7 sm:mb-9 leading-relaxed">
-              把抽象的数学概念变成可以拖、可以看的分步动画 ——
-              先看懂为什么，再去做题。
-            </p>
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 px-4 sm:px-0">
               <Link
@@ -222,8 +212,7 @@ export default function HomePage() {
 
       <section id="topics" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 md:py-16">
         <div className="text-center mb-6 md:mb-10">
-          <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-3">数学母题库</h2>
-          <p className="text-gray-600">选择年级和类型，找到适合你的数学学习内容</p>
+          <h2 className="text-2xl md:text-3xl font-bold text-gray-900">数学母题库</h2>
         </div>
 
         <div className="glass-card p-4 md:p-6 mb-6 md:mb-8">
@@ -239,7 +228,7 @@ export default function HomePage() {
                 <input
                   id="topic-search"
                   type="text"
-                  placeholder="搜索母题名称或描述..."
+                  placeholder="搜索母题"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   aria-label="搜索母题"
@@ -357,8 +346,7 @@ export default function HomePage() {
         {filteredTopics.length === 0 && (
           <div className="text-center py-12 md:py-16">
             <div className="text-5xl md:text-6xl mb-4">🔍</div>
-            <h3 className="text-lg md:text-xl font-semibold text-gray-900 mb-2">未找到匹配的母题</h3>
-            <p className="text-gray-600">请尝试调整筛选条件或搜索关键词</p>
+            <h3 className="text-lg md:text-xl font-semibold text-gray-900">没有匹配的母题</h3>
           </div>
         )}
       </section>
@@ -367,13 +355,7 @@ export default function HomePage() {
         <div className="glass-card relative overflow-hidden p-6 md:p-10">
           <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-gradient-to-br from-primary-400/30 to-cyan-400/20 blur-3xl" />
           <div aria-hidden="true" className="pointer-events-none absolute -left-10 -bottom-24 h-56 w-56 rounded-full bg-accent-300/25 blur-3xl" />
-          <div className="relative flex flex-col md:flex-row items-center justify-between gap-6">
-            <div className="text-center md:text-left">
-              <h2 className="text-xl md:text-2xl font-extrabold mb-3 text-gray-900">准备好开始数学学习之旅了吗？</h2>
-              <p className="text-gray-600 max-w-xl text-sm md:text-base leading-relaxed">
-                从小学到初中，一个母题一段动画 —— 看懂了，就开窍。
-              </p>
-            </div>
+          <div className="relative flex flex-col md:flex-row items-center justify-center gap-4">
             <div className="flex flex-col sm:flex-row gap-3">
               <Link
                 href="/lab"
